@@ -1,0 +1,50 @@
+% ¿Qué contornos esperar con dos parámetros? (esquema)
+\begin{tikzpicture}[font=\small]
+  % ---------- (a) independientes
+  \begin{scope}
+    \draw[ejes] (0,0) -- (4.5,0) node[below left, font=\footnotesize] {$\theta_1$};
+    \draw[ejes] (0,0) -- (0,4.5) node[below left, font=\footnotesize] {$\theta_2$};
+    \fill[fes3] (2.2,2.2) ellipse [x radius=1.64, y radius=0.9];
+    \fill[fes1] (2.2,2.2) ellipse [x radius=1.0, y radius=0.55];
+    \draw[dashed, black!50] (1.2,2.2) -- (1.2,0) (3.2,2.2) -- (3.2,0);
+    \node[font=\small\bfseries, anchor=south west] at (0,4.55) {(a) \tr{Independientes}{Independent}};
+    \node[nota, anchor=north west] at (0,-0.35) {\tr{Ejes alineados: fijar $\theta_2$}{Aligned axes: fixing $\theta_2$}\\ \tr{no cambia el error de $\theta_1$}{does not change $\theta_1$'s error}};
+  \end{scope}
+  % ---------- (b) correlacionados
+  \begin{scope}[xshift=5.4cm]
+    \draw[ejes] (0,0) -- (4.5,0) node[below left, font=\footnotesize] {$\theta_1$};
+    \draw[ejes] (0,0) -- (0,4.5) node[below left, font=\footnotesize] {$\theta_2$};
+    \fill[fes3, rotate around={-35:(2.2,2.2)}] (2.2,2.2) ellipse [x radius=1.89, y radius=0.46];
+    \fill[fes1, rotate around={-35:(2.2,2.2)}] (2.2,2.2) ellipse [x radius=1.15, y radius=0.28];
+    \draw[feoro, line width=1.6pt] (1.74,2.2) -- (2.66,2.2);
+    \draw[dashed, black!45] (1.245,2.87) -- (1.245,0.25) (3.155,1.53) -- (3.155,0.25);
+    \draw[fes1, line width=2.2pt] (1.245,0.25) -- (3.155,0.25);
+    \draw[fes2, line width=2.2pt] (1.57,0.6) -- (2.83,0.6);
+    \draw[feoro, line width=2.2pt] (1.74,0.95) -- (2.66,0.95);
+    \node[font=\small\bfseries, anchor=south west] at (0,4.55) {(b) \tr{Correlacionados}{Correlated}};
+    \node[nota, anchor=north west] at (0,-0.35) {\tr{Elipse inclinada: tres errores}{Tilted ellipse: three different}\\ \tr{distintos para $\theta_1$ (abajo)}{errors for $\theta_1$ (below)}};
+  \end{scope}
+  % ---------- (c) degenerados
+  \begin{scope}[xshift=10.8cm]
+    \draw[ejes] (0,0) -- (4.5,0) node[below left, font=\footnotesize] {$\theta_1$};
+    \draw[ejes] (0,0) -- (0,4.5) node[below left, font=\footnotesize] {$\theta_2$};
+    \begin{scope}
+      \clip (0,0) rectangle (4.4,4.4);
+      \draw[fes3, line width=1.05cm] (0.15,4.6) .. controls (1.1,1.7) and (2.2,1.0) .. (4.6,0.75);
+      \draw[fes1, line width=0.45cm] (0.15,4.6) .. controls (1.1,1.7) and (2.2,1.0) .. (4.6,0.75);
+    \end{scope}
+    \fill[black!25, opacity=0.55] (1.85,0) rectangle (2.45,4.4);
+    \fill[feoro, draw=black, line width=0.4pt] (2.15,1.33) ellipse [x radius=0.3, y radius=0.22];
+    \node[nota, anchor=south, align=center] at (2.15,3.55) {prior\\ \tr{externo}{external}};
+    \node[font=\small\bfseries, anchor=south west] at (0,4.55) {(c) \tr{Degenerados}{Degenerate}};
+    \node[nota, anchor=north west] at (0,-0.35) {\tr{Banda abierta: los datos solo fijan}{Open band: data fix only one}\\ \tr{una combinación; un prior la cierra}{combination; a prior closes it}};
+  \end{scope}
+  % ---------- leyenda común
+  \begin{scope}[yshift=-1.75cm]
+    \draw[feoro, line width=2.2pt] (0,0) -- (0.6,0); \node[nota, anchor=west] at (0.7,0) {\tr{error fijando $\theta_2$ (corte)}{error fixing $\theta_2$ (slice)}};
+    \draw[fes2, line width=2.2pt] (6.6,0) -- (7.2,0); \node[nota, anchor=west] at (7.3,0) {\tr{error marginal, 1 parámetro ($\Delta\chi^2=1$)}{marginal error, 1 parameter ($\Delta\chi^2=1$)}};
+    \draw[fes1, line width=2.2pt] (0,-0.5) -- (0.6,-0.5); \node[nota, anchor=west] at (0.7,-0.5) {\tr{proyección de la región 2D ($\Delta\chi^2=2.30$)}{projection of the 2D region ($\Delta\chi^2=2.30$)}};
+    \fill[fes1] (9.6,-0.62) rectangle (10.2,-0.38); \node[nota, anchor=west] at (10.3,-0.5) {$1\sigma$};
+    \fill[fes3] (11.4,-0.62) rectangle (12.0,-0.38); \node[nota, anchor=west] at (12.1,-0.5) {$2\sigma$};
+  \end{scope}
+\end{tikzpicture}

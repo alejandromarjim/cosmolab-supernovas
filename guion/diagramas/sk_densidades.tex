@@ -1,0 +1,23 @@
+% Evolución de las densidades con el factor de escala (esquema con Omega_r ~ 9e-5, Omega_M = 0.3, Omega_L = 0.7)
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm, height=7cm, xmin=-4, xmax=0.6, ymin=-1.6, ymax=12.5,
+    axis lines=left, xlabel={$\log_{10} a$}, ylabel={$\log_{10}\,(\rho/\rho_{c,0})$},
+    xtick={-4,-3,-2,-1,0}, ytick={0,4,8,12}, tick label style={font=\small}, label style={font=\small},
+    clip=true]
+  \addplot[domain=-4:0.6, samples=2, very thick, feazul] {log10(9e-5)-4*x};
+  \addplot[domain=-4:0.6, samples=2, very thick, black] {log10(0.3)-3*x};
+  \addplot[domain=-4:0.6, samples=2, very thick, fecolor] {log10(0.7)};
+  \addplot[domain=-4:0.6, samples=2, thick, dashed, fecolor!70] {log10(0.7)-1*x};
+  \draw[dashed, black!50] (axis cs:0,-1.6) -- (axis cs:0,12.5);
+  \node[font=\small, black!60, anchor=north west] at (axis cs:0.03,12.3) {\tr{hoy}{today}};
+  \node[font=\small, feazul, anchor=west] at (axis cs:-3.95,12.2) {\tr{radiación}{radiation} $\propto a^{-4}$};
+  \node[font=\small, anchor=west] at (axis cs:-2.75,8.2) {\tr{materia}{matter} $\propto a^{-3}$};
+  \node[font=\small, fecolor, anchor=south west] at (axis cs:-3.9,-0.1) {$\Lambda$ ($w=-1$): \tr{constante}{constant}};
+  \node[font=\small, fecolor!80, anchor=west] at (axis cs:-3.9,4.7) {$w=-2/3$: $\propto a^{-1}$};
+  \fill[black] (axis cs:-3.523,10.05) circle (2pt);
+  \node[font=\footnotesize, anchor=west] (eq) at (axis cs:-2.85,10.7) {$z\approx3300$ (\tr{igualdad}{equality})};
+  \draw[black!60, -{Latex[length=1.6mm]}] (eq.west) -- (axis cs:-3.47,10.1);
+  \fill[fecolor] (axis cs:-0.123,-0.155) circle (2pt);
+  \node[font=\footnotesize, fecolor, anchor=south] at (axis cs:-0.12,0.75) {$z\approx0.33$};
+\end{axis}
+\end{tikzpicture}

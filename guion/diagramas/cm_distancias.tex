@@ -1,0 +1,26 @@
+% Mapa conceptual: de la métrica a las distancias observables
+\begin{tikzpicture}[font=\small]
+  \node[concepto] (flrw) at (0,0) {\textbf{\tr{Métrica FLRW}{FLRW metric}}\\ $a(t)$, \ $k$};
+  \node[concepto] (luz) at (5,0) {\textbf{\tr{Luz}{Light}}: $ds=0$\\ $c\,dt=a\,d\chi$};
+  \node[concepto] (fr) at (0,-2.4) {\textbf{Friedmann}\\ $\Omega_M,\ w,\ \Omega_k$};
+  \node[concepto] (E) at (5,-2.4) {\textbf{\tr{Historia de expansión}{Expansion history}}\\ $E(z)=H/H_0$};
+  \node[concepto] (chi) at (10,-1.2) {\textbf{\tr{Distancia comóvil}{Comoving distance}}\\ $\chi=\frac{c}{H_0}\!\int\!\frac{dz}{E}$};
+  \node[concepto=3.9cm] (dM) at (10,-4.0) {\textbf{\tr{Transversal}{Transverse}}\\ $d_M=\frac{c}{H_0}\,S_k\!\left(\frac{H_0\chi}{c}\right)$};
+  \node[concepto] (dL) at (6.2,-6.2) {\textbf{\tr{Luminosidad}{Luminosity}}\\ $d_L=(1+z)\,d_M$};
+  \node[concepto] (dA) at (13.2,-6.2) {\textbf{\tr{Angular}{Angular}}\\ $d_A=d_M/(1+z)$};
+  \node[conceptorojo=3.9cm] (mu) at (6.2,-8.5) {$\mu=5\log_{10}\frac{d_L}{\mathrm{Mpc}}+25$};
+  \node[conceptoazul] (sn) at (1.6,-8.5) {\tr{Candelas estándar}{Standard candles}:\\ \textbf{\tr{supernovas Ia}{SNe Ia}}};
+  \node[conceptoazul] (rs) at (13.2,-8.5) {\tr{Reglas estándar}{Standard rulers}:\\ CMB, BAO};
+  \draw[une] (flrw) -- node[enlace, above] {\tr{la luz sigue}{light follows}} (luz);
+  \draw[une] (flrw) -- node[enlace, left] {\tr{con Einstein}{with Einstein}} (fr);
+  \draw[une] (fr) -- node[enlace, above] {\tr{da}{gives}} (E);
+  \draw[une] (luz) -- node[enlace, above, sloped] {\tr{integrando}{integrating}} (chi);
+  \draw[une] (E) -- node[enlace, below, sloped] {\tr{ritmo del viaje}{pace of the trip}} (chi);
+  \draw[une] (chi) -- node[enlace, right] {\tr{curvatura}{curvature} $S_k$} (dM);
+  \draw[une] (fr.south east) to[out=-25,in=180] node[enlace, pos=0.5] {$k\to\Omega_k$} (dM.west);
+  \draw[une] (dM.south west) -- node[enlace, pos=0.45, left=3pt] {$\times(1+z)$: \tr{energía}{energy}\\ \tr{y ritmo de los fotones}{and photon rate}} (dL.north east);
+  \draw[une] (dM.south east) -- node[enlace, pos=0.45, right=3pt] {$\div(1+z)$} (dA.north west);
+  \draw[uneroja] (dL) -- node[enlace, right] {\tr{en magnitudes}{in magnitudes}} (mu);
+  \draw[une] (sn) -- node[enlace, above] {\tr{miden}{measure}} (mu);
+  \draw[une] (rs) -- node[enlace, right] {\tr{miden}{measure}} (dA);
+\end{tikzpicture}

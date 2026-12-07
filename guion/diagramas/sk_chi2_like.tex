@@ -1,0 +1,25 @@
+% Un parámetro: parábola de chi2 y likelihood gaussiano; intervalo de 1 sigma (esquema con errores asimétricos)
+\begin{tikzpicture}
+\begin{axis}[name=c, width=10cm, height=5.2cm, xmin=0, xmax=2.2, ymin=0, ymax=6.2,
+    axis lines=left, ylabel={$\chi^2(\theta)$}, xtick=\empty, ytick=\empty, label style={font=\small}, clip=false]
+  \addplot[domain=0.28:1, samples=50, very thick, fes1] {0.4+((x-1)/0.3)^2};
+  \addplot[domain=1:1.96, samples=50, very thick, fes1] {0.4+((x-1)/0.4)^2};
+  \addplot[domain=0:2.2, samples=2, dashed, black!60] {0.4};
+  \addplot[domain=0:2.2, samples=2, dashed, fecolor] {1.4};
+  \node[font=\small, anchor=west] at (axis cs:2.22,0.4) {$\chi^2_{\min}$};
+  \node[font=\small, fecolor, anchor=west] at (axis cs:2.22,1.4) {$\chi^2_{\min}+1$};
+  \draw[fecolor, thick] (axis cs:0.7,1.4) -- (axis cs:0.7,0);
+  \draw[fecolor, thick] (axis cs:1.4,1.4) -- (axis cs:1.4,0);
+  \draw[black!60] (axis cs:1,0.4) -- (axis cs:1,0);
+\end{axis}
+\begin{axis}[at={(c.south)}, anchor=north, yshift=-0.45cm, width=10cm, height=4.2cm, xmin=0, xmax=2.2, ymin=0, ymax=1.15,
+    axis lines=left, xlabel={\tr{parámetro}{parameter} $\theta$}, ylabel={$\mathcal{L}\propto e^{-\chi^2/2}$},
+    xtick={0.7,1,1.4}, xticklabels={$\hat\theta-\sigma_-$, $\hat\theta$, $\hat\theta+\sigma_+$}, ytick=\empty,
+    tick label style={font=\small}, label style={font=\small}]
+  \addplot[domain=0.7:1, samples=40, fill=fes3, draw=none] {exp(-0.5*((x-1)/0.3)^2)} \closedcycle;
+  \addplot[domain=1:1.4, samples=40, fill=fes3, draw=none] {exp(-0.5*((x-1)/0.4)^2)} \closedcycle;
+  \addplot[domain=0:1, samples=50, very thick, fes1] {exp(-0.5*((x-1)/0.3)^2)};
+  \addplot[domain=1:2.2, samples=50, very thick, fes1] {exp(-0.5*((x-1)/0.4)^2)};
+  \node[font=\small, white] at (axis cs:1.03,0.35) {68.3\,\%};
+\end{axis}
+\end{tikzpicture}

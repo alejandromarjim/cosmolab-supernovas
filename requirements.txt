@@ -1,0 +1,5 @@
+# Paquetes de Python para la práctica (pip install -r requirements.txt)
+numpy>=1.22
+scipy>=1.8
+matplotlib>=3.5
+jupyterlab>=3.0

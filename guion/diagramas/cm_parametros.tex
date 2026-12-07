@@ -1,0 +1,22 @@
+% Mapa conceptual: qué parámetro afecta a qué parte de mu(z) y qué pueden medir los datos
+\begin{tikzpicture}[font=\small]
+  \node[concepto=2.0cm] (h) at (0,0) {$h$};
+  \node[concepto=2.0cm] (M) at (0,-1.3) {$M$};
+  \node[concepto=2.0cm] (om) at (0,-3.0) {$\Omega_M$};
+  \node[concepto=2.0cm] (w) at (0,-4.3) {$w$};
+  \node[concepto=2.0cm] (ok) at (0,-5.6) {$\Omega_k$};
+  \node[conceptooro=3.6cm] (niv) at (5,-0.65) {\textbf{\tr{Nivel de}{Level of} $\mu$}\\ \tr{la misma constante en todas las SNe}{same constant for every SN}};
+  \node[conceptooro=3.6cm] (q0) at (5,-3.6) {\textbf{$q_0$}\\ $\frac{\Omega_M}{2}+\frac{1+3w}{2}\Omega_{DE}$};
+  \node[conceptooro=3.6cm] (j0) at (5,-5.9) {$j_0$ \tr{y órdenes superiores (casi invisibles a $z<0.15$)}{and higher orders (barely visible at $z<0.15$)}};
+  \node[concepto=3.6cm] (forma) at (10.2,-3.6) {\textbf{\tr{Forma de}{Shape of} $\mu(z)$}\\ \tr{pendiente de los residuos}{slope of the residuals}};
+  \node[conceptorojo=4.2cm] (mide1) at (10.2,-0.65) {\tr{Mide}{Measures} $h$ \tr{solo si}{only if} $M$ \tr{está calibrada}{is calibrated}};
+  \node[conceptorojo=4.2cm] (mide2) at (10.2,-6.4) {\tr{Mide $q_0$ (débilmente): degeneración}{Measures $q_0$ (weakly): degeneracy} $\Omega_M$--$w$--$\Omega_k$};
+  \draw[une] (h.east) -- node[enlace, above=2pt, pos=0.4] {$-5\log_{10}h$} (niv.west);
+  \draw[une] (M.east) -- node[enlace, below=2pt, pos=0.4] {$+M$} (niv.west);
+  \draw[une] (om) -- (q0); \draw[une] (w) -- (q0); \draw[une] (ok) -- (q0);
+  \draw[une, dashed] (om) -- (j0); \draw[une, dashed] (w) -- (j0); \draw[une, dashed] (ok) -- (j0);
+  \draw[une] (q0) -- node[enlace, above] {\tr{orden}{order} $z^2$} (forma);
+  \draw[une, dashed] (j0.east) -- node[enlace, pos=0.5, below right=-1pt] {\tr{orden}{order} $z^3$} (forma.south west);
+  \draw[uneroja] (niv) -- node[enlace, above=2pt] {\tr{escalera}{ladder}} (mide1);
+  \draw[uneroja] (forma) -- node[enlace, right] {$z<0.15$} (mide2);
+\end{tikzpicture}

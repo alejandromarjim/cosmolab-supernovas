@@ -1,0 +1,39 @@
+% Estilos adicionales para los esquemas de CosmoLab (se carga después de estilo.tex).
+% Textos bilingües con \tr{español}{English}.
+\definecolor{feoro}{RGB}{242,183,5}
+\definecolor{fes1}{RGB}{8,48,107}
+\definecolor{fes2}{RGB}{33,113,181}
+\definecolor{fes3}{RGB}{107,174,214}
+\definecolor{fes4}{RGB}{198,219,239}
+\tikzset{
+  caja/.style={draw=fecolor, fill=fegris, rounded corners=3pt, line width=0.7pt, align=center,
+               inner sep=5pt, font=\small},
+  cajaroja/.style={draw=fecolor, fill=fecolor, text=white, rounded corners=3pt, align=center,
+               inner sep=5pt, font=\small\bfseries},
+  cajaazul/.style={draw=feazul, fill=feazul!8, rounded corners=3pt, line width=0.7pt, align=center,
+               inner sep=5pt, font=\small},
+  flecha/.style={-{Latex[length=2.4mm]}, line width=0.9pt, fecolor},
+  flechagris/.style={-{Latex[length=2mm]}, line width=0.7pt, black!55},
+  nota/.style={font=\footnotesize, align=left, text=black!75},
+  notaroja/.style={font=\footnotesize, align=left, text=fecolor},
+  ejes/.style={-{Latex[length=2mm]}, line width=0.6pt},
+}
+% Inserta un esquema sin numerar con pie: \esquema{archivo}{pie}
+\newcommand{\esquema}[2]{\begin{center}\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{\input{diagramas/#1}}\par\nopagebreak\smallskip
+  {\small\itshape #2}\end{center}}
+% Mapas conceptuales: conceptos en cajas y frases de enlace sobre las flechas
+\tikzset{
+  concepto/.style={draw=fecolor, fill=fegris, rounded corners=4pt, line width=0.7pt, align=center,
+                   inner sep=4pt, font=\small, text width=#1,
+                   execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  concepto/.default=3.1cm,
+  conceptoazul/.style={concepto=#1, draw=feazul, fill=feazul!8},
+  conceptoazul/.default=3.1cm,
+  conceptorojo/.style={concepto=#1, fill=fecolor, text=white, font=\small\bfseries},
+  conceptorojo/.default=3.1cm,
+  conceptooro/.style={concepto=#1, draw=feoro!80!black, fill=feoro!20},
+  conceptooro/.default=3.1cm,
+  enlace/.style={font=\scriptsize\itshape, text=black!70, fill=white, inner sep=1.2pt, align=center},
+  une/.style={-{Latex[length=2.2mm]}, line width=0.8pt, black!60},
+  uneroja/.style={-{Latex[length=2.2mm]}, line width=0.9pt, fecolor},
+}

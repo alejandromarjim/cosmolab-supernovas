@@ -1,0 +1,23 @@
+% Por qué d_L = (1+z) d_M: tres efectos que diluyen el flujo
+\begin{tikzpicture}[font=\small]
+  \fill[fegris] (0,0) circle (3.0);
+  \draw[fecolor, line width=0.8pt, dashed] (0,0) circle (3.0);
+  \node[star, star points=7, fill=feoro, draw=black, minimum size=0.55cm, inner sep=0pt] (s) at (0,0) {};
+  \node[below=3pt, font=\footnotesize] at (s.south) {\tr{SN Ia}{SN Ia}, $L$};
+  % rayo con longitud de onda creciente
+  \draw[feazul, line width=0.9pt, decorate, decoration={snake, amplitude=1.6pt, segment length=5pt}] (0.35,0.2) -- (1.5,0.87);
+  \draw[fecolor, line width=0.9pt, decorate, decoration={snake, amplitude=2.2pt, segment length=10pt}] (1.5,0.87) -- (2.55,1.47);
+  \draw[-{Latex[length=2.2mm]}, fecolor, line width=0.9pt] (2.55,1.47) -- (2.75,1.59);
+  % observador
+  \draw[fill=white, rotate around={30:(2.9,1.68)}] (2.75,1.55) rectangle (3.35,1.82);
+  \node[font=\footnotesize, anchor=south east] at (2.75,2.05) {\tr{observador}{observer}};
+  \draw[cota] (0,0) -- (-2.12,-2.12) node[midway, above left=-1pt, font=\footnotesize] {$d_M$};
+  \node[font=\footnotesize, fecolor] at (-1.2,2.15) {\tr{esfera de área}{sphere of area}};
+  \node[font=\footnotesize, fecolor] at (-1.2,1.75) {$4\pi d_M^2$};
+  % explicación
+  \node[caja, anchor=west, text width=6.3cm, align=left] (e) at (4.3,0.25) {
+    \textcircled{\scriptsize 1}\ \tr{Los fotones se reparten en una esfera de área}{Photons spread over a sphere of area} $4\pi d_M^2$.\\[3pt]
+    \textcircled{\scriptsize 2}\ \tr{Cada fotón llega con energía}{Each photon arrives with energy} $E/(1+z)$.\\[3pt]
+    \textcircled{\scriptsize 3}\ \tr{Llegan}{They arrive} $(1+z)$ \tr{veces más espaciados en el tiempo}{times more spread in time}.\\[5pt]
+    $\displaystyle F=\frac{L}{4\pi d_M^2(1+z)^2}\equiv\frac{L}{4\pi d_L^2}$\\[4pt] $\Rightarrow\ d_L=(1+z)\,d_M$};
+\end{tikzpicture}

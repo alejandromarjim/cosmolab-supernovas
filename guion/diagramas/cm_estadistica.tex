@@ -1,0 +1,25 @@
+% Mapa conceptual: herramientas de inferencia y cómo se relacionan
+\begin{tikzpicture}[font=\small]
+  \node[conceptoazul=3.0cm] (dat) at (0,0) {\textbf{\tr{Datos}{Data}}\\ $z_i$, $\mu^{\rm obs}_i$, $C_{ij}$};
+  \node[concepto=3.0cm] (mod) at (0,-2.3) {\textbf{\tr{Modelo}{Model}}\\ $\mu^{\rm th}(z;\boldsymbol\theta)$};
+  \node[concepto=3.0cm] (res) at (4.3,-1.15) {\textbf{\tr{Residuos}{Residuals}}\\ $\Delta_i=\mu^{\rm obs}_i-\mu^{\rm th}_i$};
+  \node[conceptorojo=3.0cm] (chi) at (8.6,-1.15) {$\chi^2=\Delta^TC^{-1}\Delta$\\ $\mathcal L\propto e^{-\chi^2/2}$};
+  \node[concepto=3.6cm] (min) at (13.4,1.4) {\textbf{\tr{Mínimo}{Minimum}}: $\hat{\boldsymbol\theta}$\\ $\chi^2_{\min}\approx\nu$ \tr{(bondad)}{(goodness)}};
+  \node[concepto=3.6cm] (dc) at (13.4,-0.3) {\textbf{$\Delta\chi^2$} (Wilks)\\ \tr{intervalos y contornos}{intervals and contours}};
+  \node[concepto=3.6cm] (fi) at (13.4,-2.0) {\textbf{Fisher}\\ \tr{elipses, correlaciones}{ellipses, correlations}};
+  \node[concepto=3.3cm] (mg) at (8.6,-4.1) {\textbf{\tr{Parámetro de ruido}{Nuisance parameter}}\\ \tr{marginalizar o perfilar}{marginalise or profile}};
+  \node[concepto=3.0cm] (pr) at (4.3,-4.1) {\textbf{Prior}\\ \tr{información externa}{external information}};
+  \node[concepto=3.6cm] (mc) at (13.4,-4.1) {\textbf{MCMC}\\ \tr{muestra}{sample} $\propto\mathcal L$};
+  \node[conceptooro=3.6cm] (out) at (13.4,-6.2) {\textbf{\tr{Resultado}{Result}}: $\theta\pm\sigma$, \tr{contornos}{contours}};
+  \draw[une] (dat) -- (res); \draw[une] (mod) -- (res);
+  \draw[uneroja] (res) -- node[enlace, above] {\tr{con}{with} $C^{-1}$} (chi);
+  \draw[une] (chi) -- node[enlace, sloped, above] {\tr{minimizar}{minimise}} (min.west);
+  \draw[une] (chi) -- (dc.west);
+  \draw[une] (chi) -- node[enlace, sloped, below] {\tr{curvatura}{curvature}} (fi.west);
+  \draw[une] (chi) -- node[enlace, right] {\tr{eliminar}{remove} $h$} (mg);
+  \draw[une] (pr) -- node[enlace, sloped, above] {\tr{se suma a}{added to} $\chi^2$} (chi);
+  \draw[une] (mg) -- node[enlace, above] {\tr{o muestrear}{or sample}} (mc);
+  \draw[une] (mc) -- node[enlace, right] {\tr{histogramas}{histograms}} (out);
+  \draw[une] (dc.east) -- ++(0.5,0) |- (out.east);
+  \draw[une] (mg) |- (out.west);
+\end{tikzpicture}

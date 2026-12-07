@@ -1,0 +1,20 @@
+% Cadena de Markov de tres estados (el tiempo de cada día) con sus probabilidades de transición
+\begin{tikzpicture}[font=\small]
+  \tikzset{estado/.style={circle, draw=fecolor, line width=0.9pt, minimum size=1.55cm, align=center, font=\small\bfseries},
+           p/.style={font=\footnotesize, fill=white, inner sep=1pt},
+           fm/.style={-{Latex[length=2.2mm]}, line width=0.8pt}}
+  \node[estado, fill=feoro!35] (S) at (0,2.9) {\tr{Sol}{Sun}};
+  \node[estado, fill=black!12] (N) at (-2.7,0) {\tr{Nubes}{Clouds}};
+  \node[estado, fill=fes4] (L) at (2.7,0) {\tr{Lluvia}{Rain}};
+  \draw (S) edge[fm, loop above, looseness=5] node[p, above] {0.7} (S);
+  \draw (N) edge[fm, loop left, looseness=5] node[p, left] {0.4} (N);
+  \draw (L) edge[fm, loop right, looseness=5] node[p, right] {0.4} (L);
+  \draw[fm] (S) to[bend right=18] node[p] {0.2} (N);
+  \draw[fm] (N) to[bend right=18] node[p] {0.3} (S);
+  \draw[fm] (S) to[bend left=18] node[p] {0.1} (L);
+  \draw[fm] (L) to[bend left=18] node[p] {0.2} (S);
+  \draw[fm] (N) to[bend left=14] node[p] {0.3} (L);
+  \draw[fm] (L) to[bend left=14] node[p] {0.4} (N);
+  \node[anchor=west, font=\small] at (5.0,1.6) {$P=\begin{pmatrix}0.7&0.2&0.1\\0.3&0.4&0.3\\0.2&0.4&0.4\end{pmatrix}$};
+  \node[nota, anchor=west, text width=4.4cm] at (5.0,-0.1) {\tr{Fila $i$: probabilidades de pasar del estado $i$ (sol, nubes, lluvia) a cada estado; cada fila suma 1.}{Row $i$: probabilities of moving from state $i$ (sun, clouds, rain) to each state; each row adds up to 1.}};
+\end{tikzpicture}

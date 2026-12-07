@@ -1,0 +1,20 @@
+% Mapa conceptual: de la física de la explosión a la candela estandarizable
+\begin{tikzpicture}[font=\small]
+  \node[concepto=3.3cm] (wd) at (0,0) {\textbf{\tr{Enana blanca}{White dwarf}} C/O\\ \tr{en un sistema binario}{in a binary system}};
+  \node[concepto=3.3cm] (ch) at (4.6,0) {\tr{Masa}{Mass} $\to M_{\rm Ch}\simeq1.4\,M_\odot$};
+  \node[concepto=3.3cm] (ex) at (9.2,0) {\textbf{\tr{Explosión termonuclear}{Thermonuclear explosion}}\\ \tr{sin remanente}{no remnant}};
+  \node[concepto=3.3cm] (ni) at (13.8,0) {$^{56}$Ni $\to\,^{56}$Co $\to\,^{56}$Fe};
+  \node[concepto=3.3cm] (cl) at (13.8,-2.8) {\textbf{\tr{Curva de luz}{Light curve}}\\ $M_B\approx-19.3$, \tr{dispersión}{scatter} 0.3--0.4 mag};
+  \node[concepto=3.3cm] (st) at (9.2,-2.8) {\textbf{\tr{Estandarización}{Standardisation}}\\ $x_1$ \tr{(anchura)}{(width)}, $c$ \tr{(color)}{(colour)}};
+  \node[concepto=3.3cm] (cd) at (4.6,-2.8) {\textbf{\tr{Candela estandarizable}{Standardisable candle}}\\ $\sigma\approx0.1$--0.15 mag};
+  \node[conceptorojo=3.3cm] (mu) at (0,-2.8) {$\mu=m_B-M$\\ $+\alpha x_1-\beta c$};
+  \node[conceptoazul=3.3cm] (lad) at (0,-5.2) {\tr{Escalera de distancias}{Distance ladder}: \tr{calibra}{calibrates} $M$};
+  \draw[une] (wd) -- node[enlace, above] {\tr{acreta}{accretes}} (ch);
+  \draw[une] (ch) -- node[enlace, above] {\tr{ignición}{ignition}} (ex);
+  \draw[une] (ex) -- node[enlace, above] {\tr{produce}{produces}} (ni);
+  \draw[une] (ni) -- node[enlace, right] {\tr{alimenta}{powers}} (cl);
+  \draw[une] (cl) -- node[enlace, above] {Phillips, Tripp} (st);
+  \draw[une] (st) -- node[enlace, above] {SALT2} (cd);
+  \draw[uneroja] (cd) -- node[enlace, above] {\tr{da}{gives}} (mu);
+  \draw[une] (lad) -- node[enlace, right] {$M$} (mu);
+\end{tikzpicture}

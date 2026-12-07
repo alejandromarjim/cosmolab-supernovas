@@ -1,0 +1,35 @@
+% Estilo común de los diagramas de Física Experimental III.
+% Todos los textos van en los dos idiomas: \tr{español}{English}.
+% guion.tex define \newcommand{\tr}[2]{#1}; guion_en.tex define \newcommand{\tr}[2]{#2}.
+\definecolor{fecolor}{RGB}{160,20,50}
+\definecolor{fegris}{RGB}{246,244,241}
+\definecolor{feazul}{RGB}{30,80,140}
+\newlength{\mapaalto}\setlength{\mapaalto}{2.75cm}
+\tikzset{
+  mapacaja/.style={rectangle split, rectangle split parts=2, rectangle split part fill={fecolor,fegris},
+                   draw=fecolor, line width=0.6pt, rounded corners=2pt, inner sep=4pt, font=\footnotesize, align=left},
+  mapaflecha/.style={-{Latex[length=2.6mm]}, line width=1.1pt, fecolor},
+  rayo/.style={line width=0.9pt, red!75!black},
+  cota/.style={{Latex[length=1.6mm]}-{Latex[length=1.6mm]}, line width=0.4pt},
+  etiqueta/.style={font=\footnotesize},
+  optica/.style={draw=black, line width=0.7pt, fill=feazul!15},
+  aparato/.style={draw, fill=fegris, minimum height=0.7cm, font=\footnotesize},
+}
+\newcommand{\mapacelda}[1]{\parbox[t][\mapaalto][t]{3.5cm}{\raggedright #1}}
+\newcommand{\mapatitulo}[2]{\parbox{3.5cm}{\color{white}\bfseries #1.\ #2}}
+% Mapa de la práctica: {modelo}{qué se mide}{análisis}{resultado}
+\newcommand{\mapapractica}[4]{%
+\begin{tikzpicture}
+  \node[mapacaja] (m1) {\mapatitulo{1}{\tr{Modelo físico}{Physical model}}\nodepart{two}\mapacelda{#1}};
+  \node[mapacaja, anchor=north west] (m2) at ($(m1.north east)+(0.55,0)$) {\mapatitulo{2}{\tr{Qué se mide}{What is measured}}\nodepart{two}\mapacelda{#2}};
+  \node[mapacaja, anchor=north west] (m3) at ($(m2.north east)+(0.55,0)$) {\mapatitulo{3}{\tr{Análisis}{Analysis}}\nodepart{two}\mapacelda{#3}};
+  \node[mapacaja, anchor=north west] (m4) at ($(m3.north east)+(0.55,0)$) {\mapatitulo{4}{\tr{Resultado}{Result}}\nodepart{two}\mapacelda{#4}};
+  \draw[mapaflecha] (m1.east) -- (m2.west);
+  \draw[mapaflecha] (m2.east) -- (m3.west);
+  \draw[mapaflecha] (m3.east) -- (m4.west);
+\end{tikzpicture}}
+% Inserta el mapa a todo el ancho, sin numerar (no altera la numeración de figuras)
+\newcommand{\insertamapa}{\begin{center}\resizebox{\textwidth}{!}{\input{diagramas/mapa}}\par\nopagebreak\smallskip
+  {\small\itshape \tr{Mapa de la práctica: del modelo teórico al resultado.}{Map of the experiment: from the theoretical model to the result.}}\end{center}}
+% Inserta un esquema sin numerar: {archivo}{pie ES}{pie EN}
+\newcommand{\insertaesquema}[3]{\begin{center}\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{\input{diagramas/#1}}\par\nopagebreak\smallskip{\small\itshape \tr{#2}{#3}}\end{center}}

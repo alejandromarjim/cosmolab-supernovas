@@ -1,0 +1,22 @@
+% ¿Qué esperar en el diagrama de Hubble? Diferencia respecto a un universo sin aceleración (q0 = 0),
+% con el desarrollo a segundo orden (esquema).
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=7cm, xmin=0, xmax=1.0, ymin=-0.55, ymax=0.72,
+    axis lines=left, xlabel={Redshift $z$}, ylabel={$\mu-\mu_{q_0=0}$ (mag)},
+    tick label style={font=\small}, label style={font=\small}, clip=false]
+  \fill[black!10] (axis cs:0.023,-0.55) rectangle (axis cs:0.15,0.72);
+  \node[font=\footnotesize, black!60, align=center] at (axis cs:0.087,-0.45) {\tr{esta}{this}\\ \tr{práctica}{lab}};
+  \addplot[domain=0:1, samples=60, thick, black] {0};
+  \addplot[domain=0:1, samples=60, very thick, fecolor] {5*log10((1+0.5*(1+0.55)*x)/(1+0.5*x))};
+  \addplot[domain=0:1, samples=60, thick, dashed, fecolor!70] {5*log10((1+0.5*(1+1.0)*x)/(1+0.5*x))};
+  \addplot[domain=0:1, samples=60, very thick, feazul, dashed] {5*log10((1+0.5*(1-0.5)*x)/(1+0.5*x))};
+  \node[font=\small, fecolor, anchor=west] at (axis cs:1.01,0.365) {$q_0=-0.55$ ($\Lambda$CDM)};
+  \node[font=\small, fecolor!70, anchor=west] at (axis cs:1.01,0.62) {$q_0=-1$};
+  \node[font=\small, anchor=west] at (axis cs:1.01,0) {$q_0=0$};
+  \node[font=\small, feazul, anchor=west] at (axis cs:1.01,-0.40) {$q_0=+0.5$ (EdS)};
+  \node[font=\footnotesize, fecolor, anchor=west] at (axis cs:0.17,0.63) {\tr{acelerada: SNe más débiles (más lejos)}{accelerating: fainter (farther) SNe}};
+  \node[font=\footnotesize, feazul, anchor=west] at (axis cs:0.17,-0.48) {\tr{decelerada: SNe más brillantes (más cerca)}{decelerating: brighter (closer) SNe}};
+  \draw[black!45, dotted, thick] (axis cs:0.5,-0.55) -- (axis cs:0.5,0.55);
+  \node[font=\footnotesize, black!60, anchor=west] at (axis cs:0.52,-0.1) {$z\sim0.5$: \tr{descubrimiento}{discovery} (1998--99)};
+\end{axis}
+\end{tikzpicture}

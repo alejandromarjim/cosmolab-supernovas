@@ -1,0 +1,25 @@
+% Qué fija cada observación en el plano (Omega_M, Omega_Lambda): complementariedad (esquema)
+\begin{tikzpicture}[font=\small, x=4cm, y=2.4cm]
+  \begin{scope}
+    \clip (0,-0.5) rectangle (1.5,2.0);
+    % región acelerada (q0 < 0): Omega_L > Omega_M/2
+    \fill[fecolor!7] (0,0) -- (1.5,0.75) -- (1.5,2.0) -- (0,2.0) -- cycle;
+    % banda de supernovas a bajo z: q0 = Omega_M/2 - Omega_L = -0.46 (+-)
+    \fill[fes3, opacity=0.75] (0,0.16) -- (1.5,0.91) -- (1.5,1.51) -- (0,0.76) -- cycle;
+    % banda del CMB: universo casi plano
+    \fill[feoro, opacity=0.8] (0,1.04) -- (1.5,-0.46) -- (1.5,-0.54) -- (0,0.96) -- cycle;
+    \draw[black, line width=0.8pt] (0,1) -- (1.5,-0.5);
+    \draw[fecolor, dashed, line width=1pt] (0,0) -- (1.5,0.75);
+  \end{scope}
+  \draw[ejes] (0,-0.5) -- (1.6,-0.5) node[right, font=\footnotesize] {$\Omega_M$};
+  \draw[ejes] (0,-0.5) -- (0,2.1) node[above, font=\footnotesize] {$\Omega_\Lambda$};
+  \foreach \x in {0,0.5,1,1.5} {\draw (\x,-0.5) -- (\x,-0.54) node[below, font=\footnotesize] {\x};}
+  \foreach \y in {0,1,2} {\draw (0,\y) -- (-0.015,\y) node[left, font=\footnotesize] {\y};}
+  \fill[fecolor] (1,0) circle (2.5pt) node[above right, font=\footnotesize, fecolor] {EdS};
+  \node[star, star points=5, fill=feoro, draw=black, minimum size=0.42cm, inner sep=0pt] at (0.315,0.685) {};
+  \node[nota, anchor=west] at (1.52,1.25) {\tr{SNe Ia a bajo $z$:}{low-$z$ SNe Ia:}\\ $q_0=\Omega_M/2-\Omega_\Lambda$ \tr{fijo}{fixed}};
+  \node[nota, anchor=west] at (1.52,-0.08) {\tr{CMB: casi plano}{CMB: nearly flat}\\ $\Omega_M+\Omega_\Lambda\simeq1$};
+  \node[notaroja, anchor=west] at (1.52,0.75) {$q_0=0$};
+  \node[notaroja, anchor=west, align=left] at (0.05,1.85) {\tr{expansión acelerada}{accelerating expansion} ($q_0<0$)};
+  \node[nota, anchor=west, align=left] at (0.05,-0.38) {\tr{decelerada}{decelerating}};
+\end{tikzpicture}

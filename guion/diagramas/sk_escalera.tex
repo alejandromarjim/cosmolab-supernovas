@@ -1,0 +1,20 @@
+% Escalera de distancias: cada peldaño calibra al siguiente
+\begin{tikzpicture}[font=\small, x=1.65cm, y=0.95cm]
+  % eje: log10(d / Mpc) de -4 a 3.3
+  \draw[ejes] (-4.2,0) -- (3.5,0);
+  \foreach \x/\l in {-4/100\,pc, -2/10\,kpc, 0/1\,Mpc, 2/100\,Mpc, 3/1\,Gpc} {
+    \draw (\x,0.08) -- (\x,-0.08) node[below, font=\footnotesize] {\l};}
+  % peldaños
+  \fill[feazul!25] (-4,0.6) rectangle (-2,1.3);   \node[anchor=west] at (-4,0.95) {\tr{Paralaje}{Parallax} (Gaia)};
+  \fill[feazul!45] (-2.6,1.6) rectangle (1.6,2.3); \node[anchor=west] at (-2.5,1.95) {\tr{Cefeidas: ley periodo–luminosidad}{Cepheids: period–luminosity law}};
+  \fill[feoro!70]  (0.8,2.6) rectangle (1.6,3.3);  \node[anchor=east, font=\footnotesize] at (0.75,2.95) {\tr{SNe Ia en galaxias con cefeidas}{SNe Ia in Cepheid hosts}};
+  \fill[fecolor!85] (1.95,3.6) rectangle (2.83,4.3); \node[anchor=east] at (1.9,3.95) {\tr{SNe Ia en el flujo de Hubble (esta práctica)}{SNe Ia in the Hubble flow (this lab)}};
+  % calibraciones
+  \draw[flecha] (-2.2,1.3) -- (-2.2,1.6);
+  \draw[flecha] (1.2,2.3) -- (1.2,2.6);
+  \draw[flecha] (2.0,3.3) to[out=0,in=-90] (2.4,3.6);
+  \node[notaroja, anchor=west] at (2.45,3.25) {\tr{calibra}{calibrates} $M$};
+  \node[notaroja, anchor=west] at (2.9,3.95) {$\Rightarrow H_0$};
+  % redshifts
+  \node[font=\footnotesize, black!70, anchor=south] at (2.39,4.3) {$0.023<z<0.15$};
+\end{tikzpicture}

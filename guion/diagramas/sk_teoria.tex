@@ -1,0 +1,21 @@
+% Mapa de la teoría: de la métrica al resultado
+\begin{tikzpicture}[font=\small]
+  \tikzset{bloque/.style={caja, text width=4.1cm, minimum height=1.75cm}}
+  \node[bloque] (b1) at (0,0)    {\textbf{1. \tr{Universo en expansión}{Expanding universe}}\\[2pt] $a(t)$,\quad $1+z=1/a$\\[1pt] {\footnotesize\color{fecolor}\S\,3.1}};
+  \node[bloque] (b2) at (5.1,0)  {\textbf{2. \tr{Dinámica}{Dynamics}}\\[2pt] Friedmann: $\Omega_i$,\ $w$\\[1pt] {\footnotesize\color{fecolor}\S\,3.2}};
+  \node[bloque] (b3) at (10.2,0) {\textbf{3. \tr{Historia de}{Expansion}\\ \tr{expansión}{history}}\\[2pt] $E(z)=H(z)/H_0$\\[1pt] {\footnotesize\color{fecolor}\S\,3.2}};
+  \node[bloque] (b4) at (10.2,-2.75) {\textbf{4. \tr{Distancias}{Distances}}\\[2pt] $\chi,\ d_M,\ d_L$\\[1pt] {\footnotesize\color{fecolor}\S\,3.3,\ 3.4}};
+  \node[bloque] (b5) at (5.1,-2.75)  {\textbf{5. \tr{Observable}{Observable}}\\[2pt] $\mu(z;\,h,\Omega_M,w)$\\[1pt] {\footnotesize\color{fecolor}\S\,3.6}};
+  \node[bloque] (b6) at (0,-2.75)    {\textbf{6. \tr{Inferencia}{Inference}}\\[2pt] $\chi^2=\Delta^TC^{-1}\Delta$\\[1pt] {\footnotesize\color{fecolor}\S\,3.7}};
+  \node[cajaazul, text width=4.1cm, minimum height=1.5cm] (d) at (5.1,-5.35) {\textbf{\tr{Datos}{Data}}: 277 SNe Ia\\ $\mu^{\rm obs}_i$, \ $C_{ij}$\\[1pt] {\footnotesize\color{feazul}\S\,3.5}};
+  \node[cajaroja, text width=4.1cm, minimum height=1.5cm] (r) at (0,-5.35) {$h,\ \Omega_M,\ w,\ q_0$\\ \tr{con sus intervalos}{with confidence}\\ \tr{de confianza}{intervals}};
+  \node[cajaazul, text width=4.1cm, minimum height=1.5cm] (q) at (10.2,-5.35) {\tr{Bajo $z$}{Low $z$}: $H_0d_L\simeq z+\frac{1-q_0}{2}z^2$\\[1pt] {\footnotesize\color{feazul}\S\,3.4}};
+  \draw[flecha] (b1) -- (b2);
+  \draw[flecha] (b2) -- (b3);
+  \draw[flecha] (b3) -- (b4);
+  \draw[flecha] (b4) -- (b5);
+  \draw[flecha] (b5) -- (b6);
+  \draw[flecha] (b6) -- (r);
+  \draw[flecha, feazul] (d) -- (b6);
+  \draw[flechagris, dashed] (b4) -- (q);
+\end{tikzpicture}

@@ -1,0 +1,16 @@
+% Mapa conceptual: lógica de la calibración de H0
+\begin{tikzpicture}[font=\small]
+  \node[concepto=2.7cm] (par) at (0,0) {\textbf{\tr{Paralaje}{Parallax}}\\ \tr{geometría pura}{pure geometry}};
+  \node[concepto=2.7cm] (lea) at (4.1,0) {\textbf{\tr{Ley de Leavitt}{Leavitt law}}\\ $M_{\rm cef}=a\log_{10}P+b$};
+  \node[concepto=2.7cm] (gal) at (8.2,0) {\tr{Distancia a galaxias con cefeidas y SNe Ia}{Distance to galaxies with Cepheids and SNe Ia}};
+  \node[concepto=2.7cm] (M) at (12.3,0) {\textbf{$M$ \tr{de las SNe Ia}{of SNe Ia}}};
+  \node[conceptoazul=2.7cm] (hf) at (12.3,-2.6) {\textbf{\tr{SNe Ia del flujo de Hubble}{Hubble-flow SNe Ia}}\\ $z_i$, $\mu^{\rm obs}_i$ \tr{(esta práctica)}{(this lab)}};
+  \node[conceptorojo=2.7cm] (H0) at (8.2,-2.6) {$H_0$};
+  \node[concepto=4.6cm, draw=black!40, fill=white] (deg) at (2.6,-2.6) {\tr{Sin calibrar $M$, los datos solo fijan la combinación $M+5\log_{10}h$ (\S\,3.6)}{Without calibrating $M$ the data only fix $M+5\log_{10}h$ (\S\,3.6)}};
+  \draw[une] (par) -- node[enlace, above] {\tr{calibra}{calibrates} $b$} (lea);
+  \draw[une] (lea) -- node[enlace, above] {\tr{periodo}{period} $\to M$} (gal);
+  \draw[une] (gal) -- node[enlace, above] {\tr{fija}{fixes}} (M);
+  \draw[une] (M) -- node[enlace, right] {\tr{se aplica a}{applied to}} (hf);
+  \draw[uneroja] (hf) -- node[enlace, above] {$\chi^2$} (H0);
+  \draw[une, dashed] (H0) -- node[enlace, above] {\tr{si no}{otherwise}} (deg);
+\end{tikzpicture}

@@ -1,0 +1,16 @@
+% Flujo de trabajo de la práctica: qué se calcula en cada parte y qué se obtiene
+\begin{tikzpicture}[font=\small]
+  \tikzset{paso/.style={caja, text width=2.55cm, minimum height=2.0cm, font=\footnotesize},
+           salida/.style={nota, text width=2.65cm, align=center, font=\footnotesize}}
+  \node[paso] (p1) at (0,0)    {\textbf{I. \tr{Modelo}{Model}}\\[2pt] $H_0d_L(z)$, $\mu^{\rm th}$\\ \tr{desarrollo en $q_0$}{expansion in $q_0$}};
+  \node[paso] (p2) at (3.05,0) {\textbf{II. $\chi^2$}\\[2pt] \tr{datos}{data}, $C^{-1}$\\ $\Delta^TC^{-1}\Delta$};
+  \node[paso] (p3) at (6.1,0)  {\textbf{III.1: \tr{un parámetro}{one parameter}}\\[2pt] $h$\\ $\Delta\chi^2=1$};
+  \node[paso] (p4) at (9.15,0) {\textbf{III.2--3: \tr{dos parámetros}{two parameters}}\\[2pt] $(h,\Omega_M)$, $(h,w)$\\ $\Delta\chi^2=2.30\dots$};
+  \node[paso, fill=feazul!8, draw=feazul] (p5) at (12.2,0) {\textbf{III.4--5 [Opc.]}\\[2pt] \tr{marginalizar $h$}{marginalise $h$}\\ $(\Omega_M,w)$, $\Omega_k$};
+  \foreach \a/\b in {p1/p2,p2/p3,p3/p4,p4/p5} {\draw[flecha] (\a) -- (\b);}
+  \node[salida, below=0.25cm of p1] {\tr{valores de}{check}\\ \tr{comprobación}{values}};
+  \node[salida, below=0.25cm of p2] {$\chi^2(0.7,0.3,-1)$};
+  \node[salida, below=0.25cm of p3] {\tr{parábola}{parabola}\\ $h\pm\sigma$, \tr{tensión}{tension}};
+  \node[salida, below=0.25cm of p4] {\tr{elipses}{ellipses} 1--4$\sigma$\\ $q_0$, EdS};
+  \node[salida, below=0.25cm of p5] {\tr{bandas abiertas}{open bands}\\ prior, MCMC};
+\end{tikzpicture}

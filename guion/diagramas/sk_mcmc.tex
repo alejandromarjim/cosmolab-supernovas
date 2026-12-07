@@ -1,0 +1,24 @@
+% Cadena de Markov (Metropolis-Hastings): paseo aleatorio sobre el likelihood (esquema)
+\begin{tikzpicture}[font=\small]
+  \draw[ejes] (0,0) -- (6.2,0) node[below left, font=\footnotesize] {$\theta_1$};
+  \draw[ejes] (0,0) -- (0,4.8) node[below left, font=\footnotesize] {$\theta_2$};
+  \fill[fes4, rotate around={-30:(3.2,2.5)}] (3.2,2.5) ellipse [x radius=2.6, y radius=0.95];
+  \fill[fes3, rotate around={-30:(3.2,2.5)}] (3.2,2.5) ellipse [x radius=1.6, y radius=0.58];
+  % propuestas rechazadas
+  \draw[fecolor, dashed] (0.9,4.1) -- (0.55,4.5); \node[fecolor, font=\small] at (0.55,4.5) {$\times$};
+  \draw[fecolor, dashed] (4.4,1.6) -- (5.5,1.0); \node[fecolor, font=\small] at (5.5,1.0) {$\times$};
+  % cadena aceptada
+  \draw[black, line width=0.8pt, -{Latex[length=1.6mm]}] (0.9,4.1) -- (1.4,3.6) -- (1.7,3.75) -- (2.2,3.1) -- (2.0,2.8) -- (2.6,2.7)
+     -- (3.1,2.45) -- (2.8,2.2) -- (3.4,2.3) -- (3.9,1.9) -- (3.6,2.05) -- (4.1,1.75) -- (4.4,1.6) -- (3.8,1.55) -- (3.3,2.0);
+  \foreach \p in {(0.9,4.1),(1.4,3.6),(1.7,3.75),(2.2,3.1),(2.0,2.8),(2.6,2.7),(3.1,2.45),(2.8,2.2),(3.4,2.3),(3.9,1.9),(3.6,2.05),(4.1,1.75),(4.4,1.6),(3.8,1.55)}
+     {\fill[black] \p circle (1.6pt);}
+  \node[nota, anchor=west] at (0.95,4.35) {\tr{inicio}{start}};
+  \node[nota, anchor=west, align=left] at (6.5,3.9) {\textbf{\tr{Paso}{Step}}: $\boldsymbol\theta'=\boldsymbol\theta+\boldsymbol\delta$\\[2pt]
+     \tr{se acepta con prob.}{accepted with prob.}\\ $\min\{1,\ e^{-(\chi^2(\boldsymbol\theta')-\chi^2(\boldsymbol\theta))/2}\}$};
+  \node[nota, anchor=west, align=left] at (6.5,1.9) {\tr{Bajar en $\chi^2$: siempre se acepta.}{Lower $\chi^2$: always accepted.}\\ \tr{Subir: a veces ($\times$ = rechazado).}{Higher: sometimes ($\times$ = rejected).}\\[3pt]
+     \tr{El histograma de los puntos de la}{The histogram of the chain's points}\\ \tr{cadena es el posterior marginal.}{is the marginal posterior.}};
+  % histograma marginal
+  \foreach \x/\h in {1.4/0.12,1.8/0.22,2.2/0.36,2.6/0.5,3.0/0.6,3.4/0.56,3.8/0.42,4.2/0.27,4.6/0.14,5.0/0.06}
+     {\fill[fes2] (\x-0.18,-0.75) rectangle (\x+0.18,-0.75+\h);}
+  \draw (1.0,-0.75) -- (5.4,-0.75);
+\end{tikzpicture}

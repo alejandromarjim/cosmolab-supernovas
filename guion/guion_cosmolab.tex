@@ -1,0 +1,555 @@
+\documentclass[12pt,a4paper]{article}
+% Tipografía: EB Garamond (texto); las matemáticas, con newtxmath en estilo Garamond (más abajo)
+\usepackage[T1]{fontenc}
+\usepackage[lining]{ebgaramond}
+\usepackage[varqu,scaled=0.95]{zi4}  % monoespaciada (Inconsolata) para el código
+\usepackage{a4wide}
+% (se quita ucs: con utf8 compila en TeX Live, MiKTeX y Overleaf)
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage[absolute]{textpos}
+\usepackage{tabularx}
+\usepackage{tabulary}
+\usepackage{amsmath}
+\usepackage[ebgaramond,cmintegrals,cmbraces]{newtxmath}
+\usepackage{bm}
+\usepackage{fancyhdr}
+\usepackage[table]{xcolor}
+\pagestyle{fancy}
+\headsep=50pt
+\setlength{\headheight}{66pt}
+\hypersetup{hidelinks}
+% CÓDIGO: estilo único de la asignatura (números de línea y colores).
+\usepackage{listings}
+\definecolor{codigoverde}{RGB}{0,128,0}
+\lstdefinestyle{fe3}{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{codigoverde},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    columns=flexible,
+    keepspaces=true,
+    tabsize=4,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+\lstset{style=fe3, language=Matlab}
+\usepackage{float}
+\usepackage{cleveref}
+
+\lhead{}
+\renewcommand{\arraystretch}{1.1}
+% DIAGRAMAS (TikZ y pgfplots). Los textos son bilingües: \tr{español}{English}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.multipart,shapes.geometric,positioning,decorations.pathmorphing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\newcommand{\tr}[2]{#1}
+\input{diagramas/estilo}
+\input{diagramas/estilo_cosmo}
+% MATERIAS DE LA GUÍA DOCENTE QUE CUBRE ESTA PRÁCTICA
+\newcommand{\materias}{Astrofísica y Cosmología}
+\fancyhead[C]{\begin{tabularx}{1.0\textwidth}{|l|X|l|l|}
+\hline
+\textbf{Curso 26/27} & \textbf{Grado en Física} & \textbf{Asignatura:}  &  Astrofísica y Cosmología \\
+\hline
+\multicolumn{2}{|l|}{CosmoLab: supernovas de tipo Ia} & \textbf{Versión:}  &  \today \\
+\hline
+\multicolumn{4}{|l|}{\textbf{Materias:} \materias} \\
+\hline
+\end{tabularx}}
+\rhead{}
+
+% Comandos propios
+\newcommand{\Om}{\Omega_M}
+\newcommand{\OL}{\Omega_\Lambda}
+\newcommand{\Ok}{\Omega_k}
+\newcommand{\dL}{d_L}
+\newcommand{\muth}{\mu^{\rm th}}
+\newcommand{\muobs}{\mu^{\rm obs}}
+\newcommand{\opcional}{\textbf{[Opcional]}~}
+\newcommand{\figura}[3]{\begin{figure}[H]\centering\includegraphics[width=#2]{#1}\caption{#3}\end{figure}}
+% Figura con dos imágenes: \figurados{img1}{ancho1}{img2}{ancho2}{pie}
+\newcommand{\figurados}[5]{\begin{figure}[H]\centering\includegraphics[width=#2]{#1}\hfill\includegraphics[width=#4]{#3}\caption{#5}\end{figure}}
+
+\begin{document}
+\textblockorigin{-18pt}{-2pt}
+\begin{textblock*}{10cm}(2cm,1cm)
+\includegraphics[width = 6.5cm]{Logos/uclm_logo}\includegraphics[width = 3cm]{Logos/logofisica}
+\end{textblock*}
+
+\begin{center}
+\textbf{\huge Parámetros cosmológicos a partir de\\[4pt] supernovas de tipo Ia}
+\end{center}
+
+\section{Objetivos}
+A partir del módulo de distancia de 277 supernovas de tipo Ia cercanas se quiere determinar qué modelo cosmológico describe mejor la expansión del universo y con qué precisión. En concreto:
+\begin{enumerate}
+    \item Programar la distancia por luminosidad y el módulo de distancia para un universo con materia, energía oscura con ecuación de estado $w$ y, opcionalmente, curvatura.
+    \item Construir la función $\chi^2$ con la matriz de covarianza completa de los datos y aprender a obtener valores de mejor ajuste e intervalos de confianza.
+    \item Medir la constante de Hubble reducida $h$ y compararla con el valor deducido del fondo cósmico de microondas (tensión de Hubble).
+    \item Ajustar $(h,\Om)$ y $(h,w)$, interpretar las regiones de confianza y discutir si los datos muestran que la expansión se acelera.
+    \item Entender las degeneraciones entre parámetros y cómo se rompen con información externa.
+\end{enumerate}
+
+\insertamapa
+
+\section{Material}
+\begin{itemize}
+    \item Ordenador con Python~3 (\texttt{numpy}, \texttt{scipy}, \texttt{matplotlib}) o con MATLAB (R2019b o posterior). Puede usarse un cuaderno Jupyter.
+    \item \texttt{sh0es\_data.txt}: redshift $z_i$ y módulo de distancia $\muobs_i$ de 277 supernovas Ia de la muestra Pantheon+SH0ES con $0.023<z<0.15$ \cite{brout2022,riess2022}.
+    \item \texttt{covariance.gz}: matriz de covarianza $C_{ij}$ ($277\times277$) de esas medidas, con errores estadísticos y sistemáticos.
+\end{itemize}
+
+\subsection*{Instrucciones de entrega}
+\begin{itemize}
+    \item Se entrega un informe en pdf y el código usado (\texttt{.py}, \texttt{.ipynb} o \texttt{.m}).
+    \item El informe tiene estructura de informe científico (introducción, metodología, resultados y discusión). Las cuestiones de este guion sirven para guiar el trabajo; no se responden una a una como un cuestionario.
+    \item Los apartados marcados como \opcional no son necesarios para la nota máxima y solo suman. La calificación no puede superar 10.
+    \item Puede trabajarse en parejas del mismo grupo de laboratorio; basta con que entregue uno de los dos.
+    \item El plazo se anuncia en el laboratorio o en el campus virtual. No se admiten entregas fuera de plazo.
+\end{itemize}
+
+%======================================================================
+\section{Fundamento Teórico}
+%======================================================================
+La práctica recorre una cadena de razonamiento que va de la geometría del universo a un número con su incertidumbre. El esquema siguiente resume esa cadena e indica en qué apartado se trata cada eslabón. Para una introducción general a todo el fundamento pueden consultarse \cite{ryden2017,dodelson2020}; para el tratamiento estadístico, \cite{verde2010,trotta2008}.
+
+\esquema{sk_teoria}{Mapa de la teoría: de la métrica del universo al resultado del ajuste.}
+
+%----------------------------------------------------------------------
+\subsection{Un universo en expansión}\label{sec:expansion}
+El \emph{principio cosmológico} supone que, a escalas grandes, el universo es homogéneo e isótropo. La métrica más general compatible con esa simetría es la de Friedmann--Lemaître--Robertson--Walker (FLRW) \cite{ryden2017,weinberg2008}:
+\begin{equation}
+    ds^2=-c^2dt^2+a^2(t)\left[d\chi^2+S_k^2(\chi)\,d\Omega^2\right],
+    \label{eq:flrw}
+\end{equation}
+donde $\chi$ es la coordenada radial comóvil, $d\Omega^2$ el elemento de ángulo sólido y $S_k$ una función que depende de la curvatura espacial (ec.~\ref{eq:dM}). Toda la dinámica está en el \emph{factor de escala} $a(t)$, normalizado a $a(t_0)=1$ hoy: las distancias entre galaxias que se mueven con el flujo cósmico crecen proporcionalmente a $a(t)$.
+
+\figurados{figuras/xdf.jpg}{0.33\textwidth}{figuras/planck_cmb.jpg}{0.6\textwidth}{Las observaciones que apoyan el principio cosmológico. Izquierda, \emph{homogeneidad}: el campo ultraprofundo XDF del telescopio Hubble contiene unas 5500 galaxias en un trozo de cielo menor que una décima de la Luna llena, y cualquier otra dirección profunda tiene el mismo aspecto (imagen: NASA, ESA, G.~Illingworth, D.~Magee, P.~Oesch, R.~Bouwens y equipo HUDF09; CC~BY~4.0). Derecha, \emph{isotropía}: el fondo cósmico de microondas medido por Planck tiene 2.7~K en todas direcciones, con fluctuaciones de una parte en $10^5$ (imagen: ESA y Planck Collaboration).}
+
+Conviene precisar qué significa ``expandirse''. Las galaxias no se mueven a través de un espacio fijo: mantienen sus coordenadas comóviles $\chi$ y es la escala la que crece, de modo que la distancia física entre dos de ellas es $d(t)=a(t)\,\chi$. Derivando respecto al tiempo,
+\begin{equation}
+    v=\dot d=\dot a\,\chi=\frac{\dot a}{a}\,d=H\,d ,
+\end{equation}
+donde $H=\dot a/a$ es el ritmo de expansión. La velocidad de alejamiento es proporcional a la distancia para cualquier observador: no hay un centro de la expansión. La figura siguiente lo muestra en tres instantes.
+
+\figura{figuras/fig_expansion.png}{\textwidth}{Expansión de una cuadrícula comóvil de galaxias para $a=0.5$, 0.75 y 1. Las galaxias mantienen su posición en la cuadrícula; las flechas son las velocidades vistas desde la galaxia central (estrella). Derecha: velocidad frente a distancia en $a=1$; la relación lineal $v=Hd$ es la ley de Hubble.}
+
+La luz emitida en $t_e$ con longitud de onda $\lambda_e$ llega hoy estirada en el mismo factor que el universo, de modo que el \emph{redshift cosmológico} es
+\begin{equation}
+    1+z=\frac{\lambda_0}{\lambda_e}=\frac{a(t_0)}{a(t_e)}=\frac{1}{a(t_e)} .
+\end{equation}
+Aquí $\lambda_e$ es la longitud de onda emitida, $\lambda_0$ la que se mide hoy y $a(t_e)$ el factor de escala en la emisión. Medir $z$ equivale, por tanto, a medir el tamaño del universo cuando salió la luz: una galaxia con $z=1$ emitió su luz cuando las distancias eran la mitad de las actuales, y en nuestros datos ($z<0.15$) el universo era como mucho un 13\,\% más pequeño.
+
+\figura{figuras/fig_redshift.png}{0.92\textwidth}{Redshift cosmológico: una onda emitida en azul (450~nm) cuando $a=0.5$ se estira con el espacio y llega hoy en el infrarrojo (900~nm), con $1+z=2$. No es un efecto Doppler en un espacio fijo, sino el estiramiento acumulado durante el viaje.}
+
+ Para objetos cercanos, la velocidad de recesión aparente $cz$ es proporcional a la distancia, $cz\simeq H_0d$: es la ley que Hubble publicó en 1929 \cite{hubble1929}. La constante de proporcionalidad es la tasa de expansión actual, $H_0=\dot a/a|_{t_0}$, que se escribe $H_0=100\,h~\mathrm{km\,s^{-1}\,Mpc^{-1}}$. La escala natural de distancias es la \emph{distancia de Hubble}, $c/H_0=2997.9\,h^{-1}$~Mpc. La ley lineal es solo el primer término de un desarrollo en $z$ (apartado~\ref{sec:q0}); a $z=0.15$ ya se equivoca en torno a un 10\,\% en la distancia por luminosidad, por lo que en la práctica se usa el modelo completo.
+
+\figura{figuras/v1_placa_1923.jpg}{0.36\textwidth}{Placa fotográfica de la galaxia de Andrómeda (M31) tomada por Hubble en 1923. Al identificar la estrella V1 como cefeida (anotación ``VAR!'') pudo medir su distancia y demostrar que estaba fuera de la Vía Láctea; con distancias de este tipo construyó su ley de 1929 (imagen: E.~Hubble, Carnegie Observatories; vía NASA, ESA y Hubble Heritage Team).}
+
+%----------------------------------------------------------------------
+\subsection{Dinámica: ecuaciones de Friedmann}\label{sec:friedmann}
+Introduciendo la métrica \eqref{eq:flrw} en las ecuaciones de Einstein con un fluido perfecto de densidad $\rho$ y presión $p$ se obtienen las ecuaciones de Friedmann \cite{friedmann1922,ryden2017}:
+\begin{equation}
+    H^2\equiv\left(\frac{\dot a}{a}\right)^2=\frac{8\pi G}{3}\rho-\frac{kc^2}{a^2},
+    \qquad
+    \frac{\ddot a}{a}=-\frac{4\pi G}{3}\left(\rho+\frac{3p}{c^2}\right),
+    \label{eq:friedmann}
+\end{equation}
+con $k$ la curvatura espacial. La conservación de la energía, $\dot\rho+3H(\rho+p/c^2)=0$, fija cómo se diluye cada componente. Si su ecuación de estado es $p=w\rho c^2$ con $w$ constante,
+\begin{equation}
+    \rho_i\propto a^{-3(1+w_i)}:\qquad
+    \begin{gathered}
+    \text{radiación } (w=\tfrac13):\ \rho\propto a^{-4},\qquad
+    \text{materia } (w=0):\ \rho\propto a^{-3},\\
+    \Lambda\ (w=-1):\ \rho=\text{cte}.
+    \end{gathered}
+\end{equation}
+Dividiendo la primera ecuación por $H_0^2$ y definiendo la densidad crítica $\rho_c=3H_0^2/(8\pi G)$, los parámetros de densidad $\Omega_i=\rho_{i,0}/\rho_c$ y $\Ok=-kc^2/H_0^2$, se llega a la \emph{historia de expansión}:
+\begin{equation}
+    E(z)\equiv\frac{H(z)}{H_0}=\sqrt{\Om(1+z)^3+\Ok(1+z)^2+\Omega_{DE}(1+z)^{3(1+w)}},\qquad \Om+\Ok+\Omega_{DE}=1,
+    \label{eq:E}
+\end{equation}
+donde se ha despreciado la radiación ($\Omega_r\sim10^{-4}$ hoy) y $\Omega_{DE}$ es la energía oscura. La constante cosmológica es el caso $w=-1$, con $\Omega_{DE}=\OL$. La figura siguiente muestra por qué la energía oscura solo importa en el universo reciente: su densidad decrece más despacio que la de la materia y la supera a partir de $z\approx0.3$.
+
+\esquema{sk_densidades}{Densidad de cada componente frente al factor de escala, para $\Om=0.3$, $\OL=0.7$ y $\Omega_r\approx9\times10^{-5}$. La pendiente es $-3(1+w)$.}
+
+Integrando $dt=da/(aH)$ con la ec.~\eqref{eq:E} se obtiene la historia $a(t)$ de cada modelo. En un universo solo con materia la expansión se frena siempre (la curva $a(t)$ se dobla hacia abajo). En $\Lambda$CDM se frena mientras domina la materia y empieza a acelerarse cuando $\Om(1+z)^3=2\OL$, es decir, a $z\approx0.67$ para $\Om=0.3$.
+
+\figura{figuras/fig_a_de_t.png}{0.62\textwidth}{Factor de escala frente al tiempo para tres universos con el mismo $H_0$ hoy. Curva doblada hacia abajo: expansión decelerada; hacia arriba: acelerada.}
+
+%----------------------------------------------------------------------
+\subsection{Distancias en cosmología}\label{sec:distancias}
+En un universo en expansión no hay una única ``distancia'': cada método de medida define la suya \cite{hogg1999,ryden2017}. El mapa siguiente resume cómo se relacionan y de qué dependen.
+
+\esquema{cm_distancias}{Mapa conceptual de las distancias: de la métrica y las ecuaciones de Friedmann a las distancias que miden las candelas y las reglas estándar.}
+
+Mientras la luz viaja, el universo sigue expandiéndose, así que la distancia a la galaxia cuando se emitió la luz, la distancia hoy y el camino recorrido por la luz son distintos (figura siguiente). La \emph{distancia comóvil} a un objeto con redshift $z$ es la que recorre la luz medida con reglas que se expanden con el universo:
+\begin{equation}
+    \chi(z)=c\int_0^z\frac{dz'}{H(z')}=\frac{c}{H_0}\int_0^z\frac{dz'}{E(z')} .
+\end{equation}
+Se obtiene de la métrica \eqref{eq:flrw} con $ds=0$ (la luz) en dirección radial, $c\,dt=a\,d\chi$, y del cambio de variable $dz=-(1+z)H\,dt$. Para $z\ll1$, $E\simeq1$ y se recupera la ley de Hubble, $\chi\simeq cz/H_0$.
+
+\figura{figuras/fig_foton.png}{0.95\textwidth}{Viaje de un fotón desde una galaxia a $z=1$ en $\Lambda$CDM ($\Om=0.3$, $h=0.7$) en tres instantes. Al emitirse, la galaxia estaba a 1.7~Gpc; hoy está a $\chi=3.3$~Gpc. La luz ha viajado durante $0.55/H_0\approx7.7\times10^9$ años.}
+La \emph{distancia comóvil transversal}, que relaciona tamaños y ángulos, incluye la curvatura:
+\begin{equation}
+    d_M=\frac{c}{H_0}\,S_k\!\left(\frac{H_0\chi}{c}\right),\qquad
+    S_k(x)=\begin{cases}\sinh(\sqrt{\Ok}\,x)/\sqrt{\Ok} & \Ok>0\\ x & \Ok=0\\ \sin(\sqrt{-\Ok}\,x)/\sqrt{-\Ok} & \Ok<0\end{cases}
+    \label{eq:dM}
+\end{equation}
+
+La \emph{distancia por luminosidad} se define para que el flujo $F$ de una fuente de luminosidad $L$ cumpla la ley del inverso del cuadrado, $F=L/(4\pi d_L^2)$. En un universo en expansión el flujo se diluye por tres motivos (esquema siguiente), y el resultado es $d_L=(1+z)\,d_M$:
+\begin{equation}
+    H_0\,\dL(z)=c\,(1+z)\,S_k\!\left(\int_0^z\frac{dx}{E(x)}\right).
+    \label{eq:dL}
+\end{equation}
+En unidades con $c=1$ esta cantidad es adimensional; basta multiplicar por $c/H_0=2997.9\,h^{-1}$~Mpc para obtener $d_L$ en Mpc. Salvo en el apartado \ref{sec:curv}, en la práctica el universo es plano ($\Ok=0$, $S_k(x)=x$). La distancia angular, $d_A=d_M/(1+z)=d_L/(1+z)^2$, completa el trío; la relación entre $d_L$ y $d_A$ es válida en cualquier métrica \cite{hogg1999}.
+
+\esquema{sk_luminosidad}{Por qué $d_L=(1+z)\,d_M$: área de la esfera, pérdida de energía de cada fotón y dilatación temporal de su llegada.}
+
+%----------------------------------------------------------------------
+\subsection{Parámetro de deceleración y cosmografía}\label{sec:q0}
+La segunda ecuación de Friedmann \eqref{eq:friedmann} dice si la expansión se frena o se acelera. Se define el \emph{parámetro de deceleración} $q=-\ddot a\,a/\dot a^2$; evaluado hoy y expresado con los $\Omega$,
+\begin{equation}
+    q_0=\frac{1}{2}\sum_i\Omega_i\,(1+3w_i)=\frac{\Om}{2}+\frac{1+3w}{2}\,\Omega_{DE} .
+    \label{eq:q0}
+\end{equation}
+La expansión se acelera si $q_0<0$. Con $\Lambda$ y curvatura, $q_0=\Om/2-\OL$; en un universo plano con $w$ constante, la condición $q_0<0$ equivale a $w<-1/[3(1-\Om)]$. Ni la materia ni la radiación pueden acelerar la expansión: hace falta una componente con $w<-1/3$.
+
+Si se desarrolla $a(t)$ en serie de Taylor alrededor de hoy, la distancia por luminosidad a bajo redshift depende solo de los parámetros de esa serie (\emph{cosmografía}) \cite{visser2004}:
+\begin{equation}
+    H_0\,\dL(z)=z+\frac{1-q_0}{2}\,z^2-\frac{1-q_0-3q_0^2+j_0}{6}\,z^3+\mathcal{O}(z^4),
+    \label{eq:serie}
+\end{equation}
+donde $j_0=\dddot a\,a^2/\dot a^3|_{t_0}$ es el \emph{jerk} ($j_0=1$ en $\Lambda$CDM plano). A primer orden se recupera la ley de Hubble; el segundo orden depende de los parámetros cosmológicos solo a través de $q_0$. Esto tiene una consecuencia directa sobre lo que se puede esperar de esta práctica: a $z<0.15$ dos modelos con el mismo $q_0$ son prácticamente indistinguibles, y la diferencia entre un universo acelerado y uno decelerado es de unas centésimas de magnitud. El descubrimiento de la aceleración en 1998--1999 \cite{riess1998,perlmutter1999} necesitó supernovas a $z\sim0.5$, donde la diferencia es de varias décimas: esas supernovas se veían más débiles (más lejanas) de lo que predice un universo que decelera.
+
+\figura{figuras/sne_lejanas.jpg}{0.55\textwidth}{Supernovas lejanas observadas por el telescopio Hubble. Arriba, sus galaxias anfitrionas antes de la explosión; abajo, con la supernova (flecha). Con supernovas de este tipo a $z\gtrsim0.5$ se descubrió la aceleración (imagen: NASA, ESA y A.~Riess, STScI; CC~BY~4.0).}
+
+\esquema{sk_hubble_esperado}{Qué esperar en el diagrama de Hubble: diferencia de módulo de distancia respecto a un universo con $q_0=0$, según la ec.~\eqref{eq:serie} a segundo orden (esquema; a $z\sim1$ el desarrollo ya no es preciso).}
+
+%----------------------------------------------------------------------
+\subsection{Supernovas de tipo Ia y escalera de distancias}\label{sec:snia}
+Una supernova de tipo Ia es la explosión termonuclear de una enana blanca de carbono y oxígeno en un sistema binario. Cuando su masa se acerca al límite de Chandrasekhar ($\simeq1.4\,M_\odot$) \cite{chandrasekhar1931}, la presión de degeneración de los electrones deja de sostenerla, se enciende la combustión del carbono y la estrella se destruye. La curva de luz se alimenta de la desintegración del $^{56}$Ni producido en la explosión y alcanza magnitudes absolutas $M_B\approx-19.3$, visibles a miles de megapársecs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=4.3cm]{figuras/sirio_b.jpg}\hfill
+\includegraphics[height=4.3cm]{figuras/tycho.jpg}\hfill
+\includegraphics[height=4.3cm]{figuras/sn1994d.jpg}
+\caption{Supernovas de tipo Ia en imágenes. Izquierda: Sirio~B (el punto pequeño abajo a la izquierda de Sirio~A), una enana blanca con la masa del Sol en un tamaño como la Tierra (NASA, ESA, H.~Bond y M.~Barstow; CC~BY~4.0). Centro: resto de la supernova Ia que observó Tycho Brahe en 1572, en rayos X (NASA/CXC/Chinese Academy of Sciences/F.~Lu \emph{et al.}). Derecha: SN~1994D (abajo a la izquierda) junto a su galaxia NGC~4526: una sola estrella compite en brillo con toda la galaxia (NASA/ESA, Hubble Key Project Team y High-Z Supernova Search Team; CC~BY~4.0).}
+\end{figure}
+
+El mapa siguiente encadena la física de la explosión con el uso de las supernovas como medidores de distancia.
+
+\esquema{cm_snia}{Mapa conceptual: de la enana blanca a la candela estandarizable.}
+
+Las supernovas Ia no son candelas perfectas, sino \emph{estandarizables}. Phillips mostró que las más brillantes declinan más despacio \cite{phillips1993}, y Tripp añadió una corrección por color \cite{tripp1998}. Hoy se ajusta cada curva de luz con un modelo empírico (SALT2 \cite{guy2007}) que da la magnitud aparente en el máximo $m_B$, un parámetro de anchura $x_1$ y un color $c$, y el módulo de distancia se construye como
+\begin{equation}
+    \mu=m_B-M+\alpha\,x_1-\beta\,c+\delta_{\rm host},
+\end{equation}
+donde $\alpha$, $\beta$ y la corrección por la galaxia anfitriona se ajustan con la propia muestra. Tras esta estandarización la dispersión es de unas 0.1--0.15~mag, es decir, un 5--7\,\% en distancia.
+
+\esquema{sk_curvaluz}{Estandarización de las curvas de luz (esquema): las supernovas más brillantes tienen curvas más anchas; al corregir por anchura y color se superponen.}
+
+La magnitud absoluta $M$ no se conoce \emph{a priori}: hay que calibrarla con supernovas en galaxias cuya distancia se mide por otro método. Esa es la \emph{escalera de distancias}. Las paralajes trigonométricas calibran la relación periodo--luminosidad de las cefeidas, descubierta por Leavitt \cite{leavitt1912}, $M_{\rm cef}=a\log_{10}P+b$, donde $P$ es el periodo de pulsación, la pendiente $a$ es negativa (las cefeidas de periodo largo son más luminosas) y el punto cero $b$ se fija con paralajes. Las cefeidas dan la distancia a galaxias cercanas que han albergado supernovas Ia, y estas calibran $M$. Con $M$ fijada, las supernovas del flujo de Hubble miden $H_0$ \cite{riess2022}.
+
+Los datos de esta práctica son las 277 supernovas de la compilación Pantheon+ \cite{scolnic2022,brout2022} que la colaboración SH0ES usa en ese último peldaño, con $0.023<z<0.15$ \cite{riess2022}. El límite inferior reduce el efecto de las velocidades peculiares de las galaxias (unos cientos de km/s, que a $z\simeq0.02$ suponen un error de varios por ciento en $cz$). El superior mantiene la muestra en un rango en el que el resultado para $H_0$ depende poco del modelo cosmológico.
+
+\esquema{sk_escalera}{Escalera de distancias: cada peldaño calibra al siguiente. Las supernovas de esta práctica son las del último peldaño.}
+
+\figurados{figuras/escalera_esa.jpg}{0.56\textwidth}{figuras/cefeidas_ugc9391.jpg}{0.39\textwidth}{La escalera de distancias con imágenes reales. Izquierda: ilustración de los tres peldaños, paralaje de cefeidas de la Vía Láctea, galaxias cercanas con cefeidas y supernovas, y supernovas lejanas en el flujo de Hubble (NASA, ESA, A.~Feild y A.~Riess; CC~BY~4.0). Derecha: galaxia UGC~9391 con sus cefeidas (círculos rojos) y la posición de la supernova SN~2003du (cruz azul); las cefeidas dan la distancia a la galaxia y, con ella, la magnitud absoluta de la supernova (NASA, ESA y A.~Riess; CC~BY~4.0).}
+
+\esquema{cm_escalera}{Mapa conceptual de la calibración: cómo se llega de la paralaje a $H_0$, y qué ocurre si no se calibra $M$.}
+
+%----------------------------------------------------------------------
+\subsection{Módulo de distancia y degeneración \texorpdfstring{$H_0$}{H0}--\texorpdfstring{$M$}{M}}\label{sec:mu}
+La magnitud aparente es $m=-2.5\log_{10}F+\text{cte}$ y la absoluta $M$ es la magnitud aparente que tendría el objeto a 10~pc. De $F=L/(4\pi d_L^2)$ se sigue el módulo de distancia:
+\begin{equation}
+    \muth(z;h,\Om,w)=m-M=5\log_{10}\!\left(\frac{\dL}{10\,{\rm pc}}\right)=5\log_{10}\!\left(\frac{\dL}{\mathrm{Mpc}}\right)+25 .
+    \label{eq:mu}
+\end{equation}
+Sustituyendo $d_L=(2997.9/h)\,H_0d_L$~Mpc,
+\begin{equation}
+    \muth=5\log_{10}\!\big(2997.9\;H_0d_L(z;\Om,w)\big)+25-5\log_{10}h .
+    \label{eq:mudeg}
+\end{equation}
+El parámetro $h$ solo añade la misma constante a todos los módulos de distancia, exactamente igual que un cambio en $M$: un error $\delta M$ en la calibración se traduce en $\delta\log_{10}h=\delta M/5$ (0.1~mag en $M$ supone un 4.7\,\% en $h$). Por eso las supernovas por sí solas, sin la escalera, no miden $H_0$. En cambio, la \emph{forma} de la curva $\mu(z)$, es decir, cómo crece con $z$, depende de $\Om$ y $w$ y no de $h$. Esta separación se ve claramente en los residuos de un ajuste. El mapa siguiente resume qué parámetro afecta a qué parte de $\mu(z)$ y, por tanto, qué pueden medir estos datos.
+
+\esquema{cm_parametros}{Mapa conceptual: $h$ y $M$ solo cambian el nivel de $\mu$; $\Om$, $w$ y $\Ok$ cambian la forma, y a bajo $z$ solo a través de $q_0$.}
+
+\esquema{sk_residuos}{Qué esperar en los residuos $\muobs-\muth$ si un parámetro es incorrecto (esquema): $h$ produce un desplazamiento constante; $q_0$, una pendiente en $z$.}
+
+%----------------------------------------------------------------------
+\subsection{Inferencia estadística}\label{sec:estadistica}
+Este apartado reúne las herramientas para pasar de los datos a valores de los parámetros con su incertidumbre. Todas parten de la misma función, $\chi^2$; el mapa siguiente muestra cómo se relacionan y qué da cada una.
+
+\esquema{cm_estadistica}{Mapa conceptual de la inferencia: de los datos y el modelo a $\chi^2$, y de $\chi^2$ al resultado.}
+
+\subsubsection{Verosimilitud, \texorpdfstring{$\chi^2$}{chi2} y matriz de covarianza}
+Si los errores de las $N$ medidas son gaussianos con matriz de covarianza $C$, la probabilidad de obtener los datos dado un modelo con parámetros $\boldsymbol\theta$ (la \emph{verosimilitud} o \emph{likelihood}) es \cite{verde2010,trotta2008}
+\begin{equation}
+    \begin{gathered}
+    \mathcal{L}(\boldsymbol\theta)=\frac{1}{(2\pi)^{N/2}|C|^{1/2}}\exp\!\left(-\frac{\chi^2}{2}\right),\\[4pt]
+    \chi^2(\boldsymbol\theta)=\sum_{i,j}\Delta_i\,C^{-1}_{ij}\,\Delta_j=\Delta^T C^{-1}\Delta,\qquad \Delta_i=\muobs_i-\muth(z_i;\boldsymbol\theta).
+    \end{gathered}
+    \label{eq:chi2}
+\end{equation}
+Como $C$ no depende de los parámetros, maximizar $\mathcal L$ equivale a minimizar $\chi^2$. Si $C$ fuera diagonal, $\chi^2=\sum_i\Delta_i^2/\sigma_i^2$: cada residuo se mide en unidades de su error. Los elementos fuera de la diagonal recogen los errores \emph{sistemáticos} comunes a varias medidas (calibración de cada telescopio, modelo de las curvas de luz, extinción\ldots) \cite{brout2022}. En esta muestra la mayoría de las correlaciones son pequeñas, pero hay parejas muy correlacionadas: son la misma supernova observada por dos muestras distintas, que no aportan información independiente.
+
+\figura{figuras/correlacion.png}{0.62\textwidth}{Matriz de correlación $\rho_{ij}=C_{ij}/\sqrt{C_{ii}C_{jj}}$ de las 277 supernovas, ordenadas por redshift. El 89\,\% de las parejas tienen $|\rho_{ij}|<0.05$; los puntos aislados cerca de la diagonal ($\rho$ de hasta 0.7) son la misma supernova medida en dos muestras.}
+
+Si el modelo es correcto y los errores están bien estimados, $\chi^2_{\min}$ sigue una distribución $\chi^2$ con $\nu=N-n_{\rm par}$ grados de libertad, de media $\nu$ y desviación $\sqrt{2\nu}$. Un $\chi^2_{\min}/\nu$ mucho mayor que 1 indica un mal modelo o errores subestimados; mucho menor que 1, errores sobreestimados \cite[sec.~15.6]{press2007}.
+
+\subsubsection{Intervalos de confianza a partir de \texorpdfstring{$\Delta\chi^2$}{Delta chi2}}
+Las regiones de confianza se construyen con $\Delta\chi^2=\chi^2(\boldsymbol\theta)-\chi^2_{\min}$. Si el likelihood es aproximadamente gaussiano en los parámetros, $\Delta\chi^2$ sigue una distribución $\chi^2$ con tantos grados de libertad como parámetros se estiman a la vez \cite{wilks1938,avni1976}, \cite[sec.~15.6]{press2007}. De ahí salen los umbrales de la tabla~\ref{tab:dchi2}. Para un solo parámetro, $\chi^2$ es una parábola cerca del mínimo y $\mathcal L$ una gaussiana: los puntos con $\Delta\chi^2=1$ están a una desviación típica del mínimo. Si la parábola no es simétrica, los errores a izquierda y derecha son distintos.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\hline
+Nivel & $1\sigma$ & $2\sigma$ & $3\sigma$ & $4\sigma$ \\
+Probabilidad (\%) & 68.27 & 95.45 & 99.73 & 99.994 \\
+\hline
+$\Delta\chi^2$, 1 parámetro & 1 & 4 & 9 & 16 \\
+$\Delta\chi^2$, 2 parámetros & 2.30 & 6.18 & 11.83 & 19.33 \\
+\hline
+\end{tabular}
+\caption{Umbrales de $\Delta\chi^2$ para las regiones de confianza \cite[sec.~15.6]{press2007}.}
+\label{tab:dchi2}
+\end{table}
+
+\esquema{sk_chi2_like}{Un parámetro (esquema): el intervalo $\Delta\chi^2\le1$ contiene el 68.3\,\% del likelihood.}
+
+Para comparar dos modelos, o decir a cuántas sigmas está un punto del mejor ajuste, se calcula su $\Delta\chi^2$ y se compara con la fila de la tabla que corresponde al número de parámetros libres. Con dos parámetros, $\sqrt{\Delta\chi^2}$ \emph{no} es el número de sigmas.
+
+\subsubsection{Dos parámetros: correlaciones y degeneraciones}
+Cerca del mínimo, $\chi^2$ se puede aproximar por una forma cuadrática,
+\begin{equation}
+    \chi^2(\boldsymbol\theta)\simeq\chi^2_{\min}+\delta\boldsymbol\theta^T F\,\delta\boldsymbol\theta,\qquad F_{ab}=\frac12\frac{\partial^2\chi^2}{\partial\theta_a\partial\theta_b},
+\end{equation}
+donde $F$ es la matriz de Fisher \cite{tegmark1997,verde2010}. Los contornos de $\Delta\chi^2$ constante son elipses, y su inversa es la matriz de covarianza de los parámetros. Si $F$ tiene términos cruzados, la elipse está inclinada: los parámetros están \emph{correlacionados}. En ese caso hay que distinguir tres errores para un parámetro. El error \emph{condicional}, $1/\sqrt{F_{aa}}$, es el que se obtiene fijando el otro parámetro. El error \emph{marginal}, $\sqrt{(F^{-1})_{aa}}$, es el que se obtiene dejándolo libre y equivale a $\Delta\chi^2=1$ en un problema de un parámetro. Por último está la proyección de la región de dos parámetros, $\Delta\chi^2=2.30$. Al liberar un parámetro correlacionado, el error de los demás siempre crece. Cuando los datos solo fijan una combinación de parámetros, la elipse se alarga hasta convertirse en una banda abierta: es una \emph{degeneración}.
+
+\esquema{sk_elipses}{Qué contornos esperar con dos parámetros (esquema): independientes, correlacionados y degenerados.}
+
+En esta práctica la degeneración principal se deduce de la ec.~\eqref{eq:serie}: a bajo $z$ los datos miden $q_0$, y todas las combinaciones de $\Om$, $w$ y $\Ok$ con el mismo $q_0$ dan casi el mismo $\chi^2$. En el plano $(\Om,\OL)$ los contornos de las supernovas son bandas paralelas a las rectas de $q_0$ constante. Otras observaciones, como el fondo cósmico de microondas (que favorece un universo casi plano \cite{planck2018}), fijan otra dirección, y su combinación cierra la región.
+
+\esquema{sk_q0planos}{Complementariedad en el plano $(\Om,\OL)$ (esquema): las supernovas a bajo $z$ fijan $q_0$; el CMB, la curvatura.}
+
+\subsubsection{Marginalización y perfil}
+Cuando un parámetro no interesa (un \emph{parámetro de ruido}), se elimina. En estadística bayesiana se \emph{marginaliza}, integrando el likelihood en ese parámetro; en el enfoque frecuentista se \emph{perfila}, minimizando $\chi^2$ en él para cada valor de los demás \cite{trotta2008,verde2010}. Si el likelihood es gaussiano en ese parámetro, los dos procedimientos dan la misma función de los demás salvo una constante. En esta práctica $h$ entra como $L=5\log_{10}h$ y $\chi^2$ es exactamente una parábola en $L$, así que el mínimo se obtiene analíticamente (apartado \ref{sec:marg}). El resultado, $\chi^2_m$, se trata ya como un problema con un parámetro menos.
+
+\esquema{sk_marginal}{Perfilar $h$ (esquema): para cada $\Om$ se toma el $h$ con menor $\chi^2$; la curva resultante es $\chi^2_m(\Om)$.}
+
+\subsubsection{Información externa: priors}
+Para romper una degeneración se puede añadir lo que se sabe por otras observaciones. Si otro experimento mide $\theta=\bar\theta\pm\sigma_\theta$, basta sumar a $\chi^2$ el término $[(\theta-\bar\theta)/\sigma_\theta]^2$. En lenguaje bayesiano, es multiplicar el likelihood por un prior gaussiano \cite{trotta2008}.
+
+\subsubsection{Muestreo por cadenas de Markov (MCMC)}\label{sec:mcmc}
+Con muchos parámetros las rejillas se vuelven imposibles: con 20 valores por parámetro, 6 parámetros exigen $20^6=6.4\times10^7$ evaluaciones de $\chi^2$. La alternativa es generar puntos al azar distribuidos según el likelihood. Para entender cómo se hace hacen falta dos ideas: qué es una cadena de Markov y qué es una estimación de Monte Carlo \cite[sec.~15.8]{press2007}.
+
+\paragraph{Cadenas de Markov.} Una cadena de Markov es una sucesión de estados aleatorios $X_0,X_1,X_2,\ldots$ en la que la probabilidad del estado siguiente depende solo del estado actual, y no de cómo se llegó a él (la cadena ``no tiene memoria''):
+\begin{equation}
+    P\left(X_{n+1}=j\mid X_n=i,\,X_{n-1},\ldots,X_0\right)=P\left(X_{n+1}=j\mid X_n=i\right)\equiv P_{ij}.
+\end{equation}
+La matriz $P_{ij}$ es la \emph{matriz de transición}: la probabilidad de pasar del estado $i$ al $j$ en un paso. Cada fila suma 1. Un ejemplo de juguete es el tiempo de cada día con tres estados: si hoy hace sol, mañana hará sol con probabilidad 0.7, estará nublado con 0.2 y lloverá con 0.1, sin importar el tiempo que hizo ayer.
+
+\esquema{sk_markov}{Cadena de Markov de juguete: el tiempo de cada día. Las flechas son las probabilidades de transición $P_{ij}$.}
+
+Si $p^{(n)}_i$ es la probabilidad de estar en el estado $i$ tras $n$ pasos, un paso la transforma en $p^{(n+1)}_j=\sum_i p^{(n)}_iP_{ij}$. Si desde cualquier estado se puede llegar a cualquier otro y la cadena no queda atrapada en ciclos (es \emph{ergódica}), $p^{(n)}$ converge, empiece donde empiece, a una única \emph{distribución estacionaria} $\boldsymbol\pi$, la que ya no cambia al dar un paso:
+\begin{equation}
+    \pi_j=\sum_i\pi_i\,P_{ij}\qquad(\boldsymbol\pi=\boldsymbol\pi P).
+\end{equation}
+En el ejemplo, $\boldsymbol\pi=(6,4,3)/13\simeq(0.46,\,0.31,\,0.23)$. La figura siguiente muestra las dos caras de este resultado. La probabilidad de cada estado converge a $\boldsymbol\pi$ en pocos pasos, y la fracción de días que una sola realización de la cadena pasa en cada estado también tiende a $\boldsymbol\pi$. Es esto último lo que se aprovecha: \emph{recorrer una cadena durante mucho tiempo equivale a muestrear su distribución estacionaria}.
+
+\figura{figuras/fig_markov.png}{0.95\textwidth}{Cadena del tiempo atmosférico. Izquierda: probabilidad de cada estado tras $n$ pasos, empezando un día de sol ($\mathbf p^{(n)}=\mathbf p^{(0)}P^n$). Derecha: fracción de días en cada estado a lo largo de una realización de 2000 pasos. Las líneas discontinuas son la distribución estacionaria.}
+
+\paragraph{Monte Carlo.} Cualquier promedio sobre una distribución $p(\boldsymbol\theta)$ se puede estimar con $N$ puntos $\boldsymbol\theta_k$ extraídos de ella:
+\begin{equation}
+    \langle f\rangle=\int f(\boldsymbol\theta)\,p(\boldsymbol\theta)\,d\boldsymbol\theta\simeq\frac1N\sum_{k=1}^Nf(\boldsymbol\theta_k).
+\end{equation}
+Si los puntos son independientes, el error decrece como $1/\sqrt N$ sea cual sea el número de parámetros. Con $f=\theta_a$ se obtiene la media; con la fracción de puntos por debajo de un valor, los percentiles. El histograma de $\theta_a$ es directamente su distribución marginal, porque contar puntos sin mirar los demás parámetros equivale a integrar sobre ellos.
+
+\paragraph{Metropolis--Hastings.} MCMC combina las dos ideas: se construye una cadena de Markov en el espacio de parámetros cuya distribución estacionaria sea $p(\boldsymbol\theta)\propto\mathcal L(\boldsymbol\theta)$ (con un prior plano). Una condición suficiente es el \emph{balance detallado}: en el equilibrio, el flujo de probabilidad de $\boldsymbol\theta$ a $\boldsymbol\theta'$ es igual al de vuelta,
+\begin{equation}
+    p(\boldsymbol\theta)\,T(\boldsymbol\theta\to\boldsymbol\theta')=p(\boldsymbol\theta')\,T(\boldsymbol\theta'\to\boldsymbol\theta),
+\end{equation}
+donde $T$ es la probabilidad de transición. Sumando sobre $\boldsymbol\theta$ se ve que $p$ no cambia al dar un paso, es decir, que es estacionaria. El algoritmo de Metropolis \cite{metropolis1953}, generalizado por Hastings \cite{hastings1970}, propone un punto $\boldsymbol\theta'=\boldsymbol\theta+\boldsymbol\delta$ con una distribución simétrica (por ejemplo gaussiana) y lo acepta con probabilidad
+\begin{equation}
+    \alpha=\min\left[1,\frac{p(\boldsymbol\theta')}{p(\boldsymbol\theta)}\right]=\min\left[1,\ e^{-[\chi^2(\boldsymbol\theta')-\chi^2(\boldsymbol\theta)]/2}\right];
+\end{equation}
+si lo rechaza, repite el punto actual. Cumple el balance detallado: si $p(\boldsymbol\theta')<p(\boldsymbol\theta)$, el salto de ida se acepta con probabilidad $p(\boldsymbol\theta')/p(\boldsymbol\theta)$ y el de vuelta siempre, y los dos lados de la ecuación valen lo mismo. Además, solo hacen falta cocientes de $\mathcal L$, así que nunca se necesita su normalización.
+
+En la práctica hay que tener en cuenta tres cosas \cite{trotta2008}. Los primeros pasos, mientras la cadena viaja desde el punto inicial hasta la región de alta probabilidad, se descartan (\emph{quemado}). Los puntos consecutivos están correlacionados, así que el número efectivo de puntos independientes es menor que la longitud de la cadena. Y el tamaño del paso se ajusta para que se acepte entre un 25 y un 50\,\% de las propuestas: con pasos muy cortos se acepta casi todo pero la cadena apenas avanza; con pasos muy largos se rechaza casi todo.
+
+\esquema{sk_mcmc}{Metropolis--Hastings (esquema): paseo aleatorio que pasa más tiempo donde el likelihood es mayor.}
+
+%----------------------------------------------------------------------
+\subsection{La tensión de Hubble}\label{sec:tension}
+SH0ES obtiene, con la escalera de distancias, $H_0=73.04\pm1.04~\mathrm{km\,s^{-1}\,Mpc^{-1}}$ \cite{riess2022}. El satélite Planck, a partir del fondo cósmico de microondas y suponiendo $\Lambda$CDM, obtiene $H_0=67.27\pm0.60~\mathrm{km\,s^{-1}\,Mpc^{-1}}$ \cite{planck2018}. La discrepancia, de unas cinco desviaciones típicas, es la llamada \emph{tensión de Hubble}. Puede deberse a errores sistemáticos aún no identificados en alguna de las medidas o a física más allá de $\Lambda$CDM que cambie la historia de expansión antes de la recombinación \cite{verde2019,divalentino2021}. En esta práctica se reproduce el resultado del universo local. El error que se obtiene es menor que el de SH0ES porque la matriz de covarianza de las 277 supernovas no incluye la incertidumbre de la calibración de $M$ con cefeidas, que es una de las contribuciones principales al error de $H_0$.
+
+%======================================================================
+\section{Desarrollo de la práctica}
+%======================================================================
+La práctica se divide en tres partes que se construyen una sobre la otra. El esquema siguiente indica qué se calcula en cada una y qué se espera obtener.
+
+\esquema{sk_flujo}{Flujo de trabajo de la práctica.}
+
+\subsection{Parte I: módulo de distancia}\label{sec:mod}
+\begin{enumerate}
+    \item Programe una función que reciba un vector de redshifts y los valores de $\Om$ y $w$, y devuelva $H_0\dL(z,\Om,w)$ para cada redshift en un universo plano (ecs.~\ref{eq:E} y \ref{eq:dL}). Use \texttt{scipy.integrate.\allowbreak quad} o \texttt{integral} de MATLAB.
+    \begin{enumerate}
+        \item Represente $H_0\dL(z,0.3,w)$ para $z\in(0,1)$ y $w=-1,\,-2/3,\,-1/3$, junto al universo de Einstein--de Sitter ($\Om=1$). Compruebe su código con el resultado analítico de este último, $H_0\dL=2(1+z)\big(1-1/\sqrt{1+z}\big)$.
+        \item ¿Cuánto valen $H_0\dL(0.8,0.3,-1)$ y $H_0\dL(0.8,0.3,-0.5)$? Explique por qué una energía oscura con $w$ más negativo aumenta la distancia a un redshift dado.
+    \end{enumerate}
+    \item Programe $\muth(z,h,\Om,w)$ (ec.~\ref{eq:mu}). ¿Cuánto vale $\muth(0.8,0.7,0.3,-1)$?
+    \item Calcule $q_0$ para $(\Om,w)=(0.3,-1)$ y compare la ec.~\eqref{eq:serie} a primer y a segundo orden con el resultado exacto: ¿qué error relativo cometen a $z=0.05$ y a $z=0.15$? ¿Qué combinación de parámetros podrán determinar realmente unos datos con $z<0.15$?
+\end{enumerate}
+
+\subsection{Parte II: función \texorpdfstring{$\chi^2$}{chi2}}
+\begin{enumerate}
+    \item Cargue los datos y la matriz de covarianza.
+\begin{lstlisting}[language=Python]
+zobs, muobs = np.loadtxt("sh0es_data.txt", skiprows=1, unpack=True)
+cov = np.loadtxt("covariance.gz")
+\end{lstlisting}
+\begin{lstlisting}
+M = readmatrix('sh0es_data.txt', 'NumHeaderLines', 1);
+zobs = M(:,1);  muobs = M(:,2);
+gunzip('covariance.gz');
+C = readmatrix('covariance', 'FileType', 'text');
+\end{lstlisting}
+    \item Programe $\chi^2(h,\Om,w)$ a partir de la ec.~\eqref{eq:chi2} y calcule $\chi^2(0.7,0.3,-1)$.
+\end{enumerate}
+\paragraph{Operaciones con matrices.}
+En Python, \texttt{*} multiplica elemento a elemento y \texttt{C**(-1)} no es la inversa: use \texttt{a @ b} o \texttt{np.dot(a, b)} y \texttt{np.linalg.inv(C)}. En MATLAB ocurre lo contrario: \texttt{*} es el producto matricial, y las operaciones elemento a elemento llevan punto (\texttt{.*}, \texttt{./}, \texttt{.\^{}}). Calcule $C^{-1}$ una sola vez, fuera de cualquier bucle.
+
+En los barridos de los apartados siguientes la función se evalúa miles de veces. Conviene aprovechar que $h$ solo desplaza $\mu$ (ec.~\ref{eq:mudeg}): para cada pareja $(\Om,w)$ basta con calcular $H_0\dL(z_i)$ una vez y evaluar después $\chi^2$ para todos los valores de $h$.
+
+\subsection{Parte III: ajuste de parámetros}
+
+\subsubsection{Un parámetro: \texorpdfstring{$h$}{h}, con \texorpdfstring{$\Om=0.3$}{Om=0.3} y \texorpdfstring{$w=-1$}{w=-1}}
+\begin{enumerate}
+    \item Obtenga el valor de $h$ que mejor ajusta los datos y $\chi^2_{\min}$. ¿Es razonable el valor de $\chi^2_{\min}$ por grado de libertad?
+    \item Calcule los errores a $1\sigma$ por la izquierda y por la derecha.
+    \item Compare con el valor de Planck 2018 \cite{planck2018}, $h=0.6727\pm0.0060$. ¿A cuántas desviaciones estándar están ambas medidas, teniendo en cuenta los dos errores?
+    \item Represente el módulo de distancia frente al redshift para el mejor ajuste y para el valor de Planck, junto con los datos y sus errores $\sigma_i=\sqrt{C_{ii}}$. Añada debajo un panel con los residuos $\muobs-\muth$. ¿Cómo se ve en los residuos la diferencia entre ambos valores de $h$?
+    \item Calcule la distancia por luminosidad y la distancia comóvil (en Mpc) a una supernova con $z=0.4$ para el mejor ajuste de $h$.
+\end{enumerate}
+
+\subsubsection{Dos parámetros: \texorpdfstring{$(h,\Om)$}{(h,Om)}, con \texorpdfstring{$w=-1$}{w=-1}}
+\begin{enumerate}
+    \item Obtenga los valores de $(h,\Om)$ que mejor ajustan los datos.
+    \item Represente en el plano $(h,\Om)$ los contornos de 1, 2, 3 y $4\sigma$ y el punto de mejor ajuste.
+    \item Obtenga los errores de $h$ y $\Om$ a partir de la región de $1\sigma$. ¿Es mucho mayor el error de alguno de los dos? Explíquelo con la ec.~\eqref{eq:serie}.
+    \item ¿A cuántas sigmas del mejor ajuste está el universo de Einstein--de Sitter, en el mejor de los casos (es decir, con el $h$ que mejor le ajusta)?
+    \item Con $w=-1$, $q_0=\tfrac32\Om-1$. Obtenga $q_0$ y dibuje en el gráfico la recta $q_0=0$. ¿Con qué nivel de confianza muestran estos datos que la expansión se acelera?
+\end{enumerate}
+
+\subsubsection{Ecuación de estado de la energía oscura: \texorpdfstring{$(h,w)$}{(h,w)}, con \texorpdfstring{$\Om=0.3$}{Om=0.3}}
+\begin{enumerate}
+    \item Obtenga los valores de $(h,w)$ que mejor ajustan los datos y $\chi^2_{\min}$.
+    \item Represente los contornos de 1, 2, 3 y $4\sigma$ en el plano $(h,w)$.
+    \item Obtenga los errores de $h$ y $w$ a partir de la región de $1\sigma$. ¿Por qué $w$ está mucho peor determinado que $h$?
+    \item Compare con una constante cosmológica ($w=-1$) y con Planck 2018, $w=-1.03\pm0.03$ \cite{planck2018}.
+    \item A partir de la ec.~\eqref{eq:q0}, demuestre que un universo plano se acelera hoy si $w<-1/[3(1-\Om)]$. Marque en el gráfico la región de expansión decelerada. ¿A cuántas sigmas queda?
+\end{enumerate}
+
+\subsubsection{\opcional Marginalización analítica de \texorpdfstring{$h$}{h}}\label{sec:marg}
+\begin{enumerate}
+    \item Demuestre que, si $L=5\log_{10}h$, $\chi^2$ es un polinomio de segundo grado en $L$, $\chi^2=a+2bL+A L^2$, con $A=\mathbf 1^T C^{-1}\mathbf 1$, y obtenga la expresión analítica
+    \begin{equation*}
+        \log_{10}h_m(\Om,w)=\frac{\mathbf{1}^T C^{-1}\left[\,5\log_{10}\!\big(2997.9\,H_0\dL(\mathbf z)\big)+25-\boldsymbol{\mu}^{\rm obs}\right]}{5\;\mathbf{1}^T C^{-1}\mathbf{1}} ,\qquad \chi^2_m=a-\frac{b^2}{A}.
+    \end{equation*}
+    ¿Cuánto vale $h_m(0.3,-1)$? ¿Por qué coincide con un resultado anterior?
+    \item Con $w=-1$, use $\chi^2_m(\Om)$ para obtener el mejor valor de $\Om$, su $\chi^2_m$ y sus errores a $1\sigma$. Compárelos con el ajuste de dos parámetros y con Planck 2018, $\Om=0.315\pm0.007$. ¿A cuántas sigmas está el universo de Einstein--de Sitter? ¿Por qué el error de $\Om$ es ahora menor que el obtenido de la región de $1\sigma$ en dos parámetros?
+    \item Represente los contornos de $\chi^2_m(\Om,w)$ para $\Om\in[0,1]$ y $w\in[-3,0]$. ¿Se cierran? Dibuje encima la curva de $q_0$ constante que pasa por el mejor ajuste del apartado anterior y explique la forma de los contornos.
+    \item Añada a $\chi^2_m$ un término $\big[(\Om-0.315)/0.007\big]^2$ que represente la información de Planck sobre $\Om$. ¿Qué valor y qué error obtiene ahora para $w$?
+\end{enumerate}
+
+\subsubsection{\opcional Curvatura}\label{sec:curv}
+Con $w=-1$ y $\OL=\Omega_{DE}$, deje libres $\Om$ y $\OL$ ($\Ok=1-\Om-\OL$) y use la ec.~\eqref{eq:dL} completa.
+\begin{enumerate}
+    \item Generalice su función $H_0\dL$. ¿Cuánto vale para $z=0.8$, $\Om=0.3$ y $\OL=0.5$ y $0.9$?
+    \item Marginalizando $h$, represente los contornos de 1, 2, 3 y $4\sigma$ en el plano $(\Om,\OL)$ para $\Om\in[0,1.5]$, $\OL\in[-0.5,2]$. Dibuje la recta de universo plano, la recta $q_0=\Om/2-\OL=0$ y el punto de Einstein--de Sitter.
+    \item ¿Qué dirección del plano fijan los datos y cuál dejan libre? ¿Qué tipo de observación ayudaría a cerrar los contornos?
+\end{enumerate}
+
+\section{Cuestiones para el Informe}
+\begin{enumerate}
+    \item \textbf{Tensión de Hubble:} el valor de $h$ de las supernovas calibradas con cefeidas y el del fondo cósmico de microondas dentro de $\Lambda$CDM no son compatibles. Discuta qué puede haber detrás: errores sistemáticos en la escalera de distancias o física más allá de $\Lambda$CDM \cite{verde2019,divalentino2021}.
+    \item \textbf{Degeneraciones:} explique por qué los contornos de todos los ajustes con dos parámetros cosmológicos son elipses alargadas o bandas, y relacione su orientación con $q_0$.
+    \item \textbf{Aceleración:} con esta muestra la evidencia de expansión acelerada es débil. ¿Por qué el descubrimiento de 1998 necesitó supernovas a $z\sim0.5$? ¿Para qué está optimizada esta muestra de bajo redshift?
+    \item \textbf{Errores en uno y dos parámetros:} explique por qué al liberar un parámetro aumentan los errores de los demás, y la diferencia entre fijar un parámetro, marginalizarlo y proyectar la región de dos parámetros.
+\end{enumerate}
+
+\section{Ampliación Teórica y Análisis Crítico}
+\begin{enumerate}
+    \item \textbf{Velocidades peculiares:} estime el error relativo en la distancia que introduce una velocidad peculiar de 300~km/s en una galaxia con $z=0.023$ y con $z=0.15$, y justifique con ello el corte inferior de la muestra.
+    \item \textbf{Desarrollo cosmográfico:} demuestre la ec.~\eqref{eq:serie} hasta segundo orden a partir del desarrollo de Taylor de $a(t)$. Ajuste $(h,q_0)$ con la expresión a tercer orden y $j_0=1$, sin suponer el contenido del universo, y compare $q_0$ con el deducido en la Parte~III.
+    \item \textbf{Calibración:} si la magnitud absoluta $M$ de las supernovas estuviera mal calibrada en $0.05$~mag, ¿cuánto cambiaría $h$? Compare con el error estadístico que ha obtenido.
+    \item \textbf{Matriz de covarianza:} repita el ajuste de $h$ usando solo la diagonal de $C$. ¿Cambian el valor central, el error y $\chi^2_{\min}$? ¿Qué información aportan los elementos no diagonales?
+\end{enumerate}
+
+\section{Herramienta Computacional}
+Como alternativa a las rejillas, se propone muestrear la distribución posterior con una cadena de Markov (algoritmo de Metropolis--Hastings, apartado~\ref{sec:mcmc}) \cite{metropolis1953,hastings1970,trotta2008}.
+
+\subsection*{Especificaciones: muestreador de Metropolis--Hastings en \texorpdfstring{$(h,\Om)$}{(h,Om)}}
+\textbf{Entradas:} punto inicial $\boldsymbol\theta_0$, tamaño de paso $(\delta h,\delta\Om)$, número de pasos $N$ (unos $3\times10^4$), priors planos en $0.5<h<1$ y $-1<\Om<2$.
+
+\textbf{Algoritmo:} en cada paso se propone $\boldsymbol\theta'=\boldsymbol\theta+\boldsymbol\delta\cdot\mathbf n$, con $\mathbf n$ gaussiano, y se acepta con probabilidad $\min\{1,\exp[-(\chi^2(\boldsymbol\theta')-\chi^2(\boldsymbol\theta))/2]\}$. Si se rechaza, se repite el punto actual.
+
+\textbf{Salidas:}
+\begin{enumerate}
+    \item Fracción de pasos aceptados (ajuste el paso para que quede entre el 25 y el 50\,\%).
+    \item Nube de puntos en $(h,\Om)$ superpuesta a los contornos de la rejilla.
+    \item Histograma de $\Om$ y percentiles 16, 50 y 84 de $h$ y de $\Om$.
+\end{enumerate}
+
+\textbf{Actividad:} compare los intervalos del 68\,\% de la cadena con los errores de la región de $1\sigma$ en dos parámetros y con los del ajuste marginalizado. ¿Con cuáles coinciden y por qué?
+
+\section{Referencias}
+\begingroup
+\renewcommand{\section}[2]{}
+\raggedright
+\small
+\begin{thebibliography}{99}
+\bibitem{ryden2017} B. Ryden, \textit{Introduction to Cosmology}, 2.\textsuperscript{a} ed., Cambridge University Press, 2017.
+\bibitem{dodelson2020} S. Dodelson y F. Schmidt, \textit{Modern Cosmology}, 2.\textsuperscript{a} ed., Academic Press, 2020.
+\bibitem{weinberg2008} S. Weinberg, \textit{Cosmology}, Oxford University Press, 2008.
+\bibitem{hubble1929} E. Hubble, ``A relation between distance and radial velocity among extra-galactic nebulae'', \textit{Proc. Natl. Acad. Sci.} \textbf{15}, 168--173 (1929). \url{https://doi.org/10.1073/pnas.15.3.168}
+\bibitem{friedmann1922} A. Friedman, ``Über die Krümmung des Raumes'', \textit{Z. Phys.} \textbf{10}, 377--386 (1922). \url{https://doi.org/10.1007/BF01332580}
+\bibitem{hogg1999} D. W. Hogg, ``Distance measures in cosmology'', arXiv:astro-ph/9905116 (1999).
+\bibitem{visser2004} M. Visser, ``Jerk, snap and the cosmological equation of state'', \textit{Class. Quantum Grav.} \textbf{21}, 2603--2615 (2004). \url{https://doi.org/10.1088/0264-9381/21/11/006}
+\bibitem{riess1998} A. G. Riess \textit{et al.}, ``Observational evidence from supernovae for an accelerating universe and a cosmological constant'', \textit{Astron. J.} \textbf{116}, 1009--1038 (1998). \url{https://doi.org/10.1086/300499}
+\bibitem{perlmutter1999} S. Perlmutter \textit{et al.}, ``Measurements of $\Omega$ and $\Lambda$ from 42 high-redshift supernovae'', \textit{Astrophys. J.} \textbf{517}, 565--586 (1999). \url{https://doi.org/10.1086/307221}
+\bibitem{chandrasekhar1931} S. Chandrasekhar, ``The maximum mass of ideal white dwarfs'', \textit{Astrophys. J.} \textbf{74}, 81 (1931). \url{https://doi.org/10.1086/143324}
+\bibitem{phillips1993} M. M. Phillips, ``The absolute magnitudes of Type Ia supernovae'', \textit{Astrophys. J.} \textbf{413}, L105 (1993). \url{https://doi.org/10.1086/186970}
+\bibitem{tripp1998} R. Tripp, ``A two-parameter luminosity correction for Type Ia supernovae'', \textit{Astron. Astrophys.} \textbf{331}, 815--820 (1998).
+\bibitem{guy2007} J. Guy \textit{et al.}, ``SALT2: using distant supernovae to improve the use of type Ia supernovae as distance indicators'', \textit{Astron. Astrophys.} \textbf{466}, 11--21 (2007). \url{https://doi.org/10.1051/0004-6361:20066930}
+\bibitem{leavitt1912} H. S. Leavitt y E. C. Pickering, ``Periods of 25 variable stars in the Small Magellanic Cloud'', \textit{Harvard College Observatory Circular} \textbf{173}, 1--3 (1912).
+\bibitem{scolnic2022} D. Scolnic \textit{et al.}, ``The Pantheon+ analysis: the full data set and light-curve release'', \textit{Astrophys. J.} \textbf{938}, 113 (2022). \url{https://doi.org/10.3847/1538-4357/ac8b7a}
+\bibitem{brout2022} D. Brout \textit{et al.}, ``The Pantheon+ analysis: cosmological constraints'', \textit{Astrophys. J.} \textbf{938}, 110 (2022). \url{https://doi.org/10.3847/1538-4357/ac8e04}
+\bibitem{riess2022} A. G. Riess \textit{et al.}, ``A comprehensive measurement of the local value of the Hubble constant with 1~km\,s$^{-1}$\,Mpc$^{-1}$ uncertainty from the Hubble Space Telescope and the SH0ES team'', \textit{Astrophys. J. Lett.} \textbf{934}, L7 (2022). \url{https://doi.org/10.3847/2041-8213/ac5c5b}
+\bibitem{planck2018} Planck Collaboration, N. Aghanim \textit{et al.}, ``Planck 2018 results. VI. Cosmological parameters'', \textit{Astron. Astrophys.} \textbf{641}, A6 (2020). \url{https://doi.org/10.1051/0004-6361/201833910}
+\bibitem{verde2010} L. Verde, ``Statistical methods in cosmology'', \textit{Lect. Notes Phys.} \textbf{800}, 147--177 (2010). \url{https://doi.org/10.1007/978-3-642-10598-2_4}
+\bibitem{trotta2008} R. Trotta, ``Bayes in the sky: Bayesian inference and model selection in cosmology'', \textit{Contemp. Phys.} \textbf{49}, 71--104 (2008). \url{https://doi.org/10.1080/00107510802066753}
+\bibitem{press2007} W. H. Press, S. A. Teukolsky, W. T. Vetterling y B. P. Flannery, \textit{Numerical Recipes}, 3.\textsuperscript{a} ed., Cambridge University Press, 2007.
+\bibitem{wilks1938} S. S. Wilks, ``The large-sample distribution of the likelihood ratio for testing composite hypotheses'', \textit{Ann. Math. Statist.} \textbf{9}, 60--62 (1938). \url{https://doi.org/10.1214/aoms/1177732360}
+\bibitem{avni1976} Y. Avni, ``Energy spectra of X-ray clusters of galaxies'', \textit{Astrophys. J.} \textbf{210}, 642 (1976). \url{https://doi.org/10.1086/154870}
+\bibitem{tegmark1997} M. Tegmark, A. N. Taylor y A. F. Heavens, ``Karhunen-Loève eigenvalue problems in cosmology: how should we tackle large data sets?'', \textit{Astrophys. J.} \textbf{480}, 22--35 (1997). \url{https://doi.org/10.1086/303939}
+\bibitem{metropolis1953} N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller y E. Teller, ``Equation of state calculations by fast computing machines'', \textit{J. Chem. Phys.} \textbf{21}, 1087--1092 (1953). \url{https://doi.org/10.1063/1.1699114}
+\bibitem{hastings1970} W. K. Hastings, ``Monte Carlo sampling methods using Markov chains and their applications'', \textit{Biometrika} \textbf{57}, 97--109 (1970). \url{https://doi.org/10.1093/biomet/57.1.97}
+\bibitem{verde2019} L. Verde, T. Treu y A. G. Riess, ``Tensions between the early and late Universe'', \textit{Nature Astron.} \textbf{3}, 891--895 (2019). \url{https://doi.org/10.1038/s41550-019-0902-0}
+\bibitem{divalentino2021} E. Di Valentino \textit{et al.}, ``In the realm of the Hubble tension --- a review of solutions'', \textit{Class. Quantum Grav.} \textbf{38}, 153001 (2021). \url{https://doi.org/10.1088/1361-6382/ac086d}
+\end{thebibliography}
+\endgroup
+
+\end{document}

@@ -1,0 +1,20 @@
+% Estandarización de las curvas de luz de SNe Ia (esquema)
+\begin{tikzpicture}
+\begin{axis}[name=a1, width=7cm, height=5.6cm, xmin=-18, xmax=42, ymin=-20.0, ymax=-16.0, y dir=reverse,
+    axis lines=left, xlabel={\tr{días desde el máximo}{days from peak}}, ylabel={$M$},
+    title={\tr{Observadas}{Observed}}, title style={font=\small}, tick label style={font=\footnotesize}, label style={font=\small}]
+  \addplot[domain=-18:42, samples=80, very thick, feazul]   {-19.65 + 3*(1-exp(-(x/(18*1.25))^2))};
+  \addplot[domain=-18:42, samples=80, very thick, black]    {-19.30 + 3*(1-exp(-(x/18)^2))};
+  \addplot[domain=-18:42, samples=80, very thick, fecolor]  {-18.90 + 3*(1-exp(-(x/(18*0.78))^2))};
+  \node[font=\footnotesize, feazul, anchor=west, align=left] at (axis cs:9,-19.45) {\tr{más ancha,}{broader,}\\ \tr{más brillante}{brighter}};
+  \node[font=\footnotesize, fecolor, anchor=west] at (axis cs:-16,-16.35) {\tr{más estrecha, más débil}{narrower, fainter}};
+\end{axis}
+\begin{axis}[at={(a1.east)}, anchor=west, xshift=1.6cm, width=7cm, height=5.6cm, xmin=-18, xmax=42, ymin=-20.0, ymax=-16.0, y dir=reverse,
+    axis lines=left, xlabel={\tr{días / estiramiento}{days / stretch}}, ylabel={$M_{\rm corr}$},
+    title={\tr{Estandarizadas}{Standardised}}, title style={font=\small}, tick label style={font=\footnotesize}, label style={font=\small}]
+  \addplot[domain=-18:42, samples=80, very thick, feazul]  {-19.33 + 3*(1-exp(-(x/18)^2))};
+  \addplot[domain=-18:42, samples=80, very thick, black]   {-19.30 + 3*(1-exp(-(x/18)^2))};
+  \addplot[domain=-18:42, samples=80, very thick, fecolor] {-19.27 + 3*(1-exp(-(x/18)^2))};
+  \node[font=\footnotesize, anchor=west, align=left] at (axis cs:2,-19.65) {$\sigma_M\approx0.1$--$0.15$ mag};
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,24 @@
+% ¿Qué aspecto tienen los residuos si un parámetro está mal? (esquema)
+\begin{tikzpicture}
+\pgfmathsetseed{7}
+\begin{axis}[name=r1, width=7.2cm, height=5cm, xmin=0.02, xmax=0.155, ymin=-0.5, ymax=0.8,
+    axis lines=left, xlabel={$z$}, ylabel={$\mu^{\rm obs}-\mu^{\rm th}$},
+    title={\tr{$h$ incorrecto}{Wrong $h$}}, title style={font=\small},
+    xtick={0.05,0.1,0.15}, xticklabels={0.05,0.10,0.15}, tick label style={font=\footnotesize}, label style={font=\small}]
+  \addplot[only marks, mark=*, mark size=1.1pt, black!55, samples=45, domain=0.025:0.15] {0.19 + 0.13*rand};
+  \addplot[very thick, fecolor, domain=0.02:0.155, samples=2] {0.19};
+  \addplot[thick, black, domain=0.02:0.155, samples=2] {0};
+  \node[font=\footnotesize, fecolor, anchor=west] at (axis cs:0.025,0.72) {\tr{desplazamiento constante}{constant offset}};
+  \node[font=\footnotesize, fecolor, anchor=west] at (axis cs:0.025,0.6) {$5\log_{10}(h_{\rm real}/h)$};
+\end{axis}
+\begin{axis}[at={(r1.east)}, anchor=west, xshift=2.1cm, width=7.2cm, height=5cm, xmin=0.02, xmax=0.155, ymin=-0.5, ymax=0.8,
+    axis lines=left, xlabel={$z$}, ylabel={$\mu^{\rm obs}-\mu^{\rm th}$},
+    title={\tr{$q_0$ incorrecto ($h$ reajustado)}{Wrong $q_0$ ($h$ refitted)}}, title style={font=\small},
+    xtick={0.05,0.1,0.15}, xticklabels={0.05,0.10,0.15}, tick label style={font=\footnotesize}, label style={font=\small}]
+  \addplot[only marks, mark=*, mark size=1.1pt, black!55, samples=45, domain=0.025:0.15] {-0.05+0.75*(x-0.02) + 0.13*rand};
+  \addplot[very thick, fecolor, domain=0.02:0.155, samples=2] {-0.05+0.75*(x-0.02)};
+  \addplot[thick, black, domain=0.02:0.155, samples=2] {0};
+  \node[font=\footnotesize, fecolor, anchor=west] at (axis cs:0.025,0.72) {\tr{pendiente en $z$}{slope in $z$}};
+  \node[font=\footnotesize, fecolor, anchor=west] at (axis cs:0.025,0.6) {\tr{(pequeña a bajo $z$)}{(small at low $z$)}};
+\end{axis}
+\end{tikzpicture}

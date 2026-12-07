@@ -1,0 +1,12 @@
+# Entorno conda para la práctica:
+#   conda env create -f environment.yml
+#   conda activate cosmolab
+name: cosmolab
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - jupyterlab

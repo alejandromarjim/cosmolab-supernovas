@@ -1,0 +1,27 @@
+% Marginalizar (perfilar) h: para cada Omega_M, el mejor h (esquema)
+\begin{tikzpicture}[font=\small]
+  \begin{scope}
+    \draw[ejes] (0,0) -- (5.2,0) node[below left, font=\footnotesize] {$\Omega_M$};
+    \draw[ejes] (0,0) -- (0,4.6) node[below left, font=\footnotesize] {$h$};
+    \fill[fes4, rotate around={-35:(2.5,2.3)}] (2.5,2.3) ellipse [x radius=2.35, y radius=0.62];
+    \fill[fes3, rotate around={-35:(2.5,2.3)}] (2.5,2.3) ellipse [x radius=1.6, y radius=0.42];
+    \fill[fes1, rotate around={-35:(2.5,2.3)}] (2.5,2.3) ellipse [x radius=0.85, y radius=0.22];
+    % lugar de los mínimos en h para cada Omega_M: pendiente Sxy/Sxx
+    \draw[fecolor, line width=1.4pt] (0.4,3.67) -- (4.6,0.93);
+    \foreach \x in {1.0,2.5,4.0} {\draw[black!55, dashed] (\x,0.1) -- (\x,4.3);}
+    \foreach \x/\y in {1.0/3.28,2.5/2.3,4.0/1.32} {\fill[fecolor] (\x,\y) circle (2.2pt);}
+    \node[notaroja, anchor=south west] at (2.9,3.1) {$h_m(\Omega_M)$};
+    \draw[notaroja, -{Latex[length=1.8mm]}] (3.0,3.1) -- (3.25,1.95);
+    \node[nota, anchor=north west] at (0,-0.35) {\tr{En cada recta vertical se busca el $h$}{On each vertical line, take the $h$}\\ \tr{con menor $\chi^2$ (punto rojo)}{with the lowest $\chi^2$ (red dot)}};
+  \end{scope}
+  \draw[flecha] (5.6,2.3) -- (6.6,2.3);
+  \begin{scope}[xshift=7.1cm]
+    \draw[ejes] (0,0) -- (5.2,0) node[below left, font=\footnotesize] {$\Omega_M$};
+    \draw[ejes] (0,0) -- (0,4.6) node[below left, font=\footnotesize] {$\chi^2_m$};
+    \draw[fes1, very thick, domain=0.2:4.8, samples=40] plot (\x, {0.6+0.55*(\x-2.5)^2});
+    \foreach \x in {1.0,2.5,4.0} {\fill[fecolor] (\x, {0.6+0.55*(\x-2.5)^2}) circle (2.2pt);}
+    \draw[dashed, fecolor] (0.1,1.6) -- (5.0,1.6) node[right, font=\footnotesize] {$+1$};
+    \draw[dashed, black!50] (0.1,0.6) -- (5.0,0.6);
+    \node[nota, anchor=north west] at (0,-0.35) {\tr{$\chi^2_m(\Omega_M)=\chi^2(h_m,\Omega_M)$: problema}{$\chi^2_m(\Omega_M)=\chi^2(h_m,\Omega_M)$: a}\\ \tr{de un parámetro ($\Delta\chi^2=1$)}{one-parameter problem ($\Delta\chi^2=1$)}};
+  \end{scope}
+\end{tikzpicture}
