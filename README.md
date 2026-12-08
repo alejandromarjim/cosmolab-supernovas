@@ -45,7 +45,7 @@ cosmolab-supernovas/
 │   ├── figuras/               Imágenes del guion
 │   └── Logos/                 Logotipos de la cabecera
 ├── presentaciones/
-│   ├── CosmoLab_teoria.pptx   Presentación de teoría (49 diapositivas, con animaciones)
+│   ├── CosmoLab_teoria.pptx   Presentación de teoría (51 diapositivas, con animaciones)
 │   └── CosmoLab_teoria.pdf    La misma en PDF (las animaciones se ven como imagen fija)
 ├── datos/
 │   ├── sh0es_data.txt         z y μ de las 277 supernovas
